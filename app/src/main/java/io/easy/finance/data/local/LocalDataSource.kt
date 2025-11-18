@@ -51,6 +51,10 @@ class LocalDataSource
             return movimentacaoDao.getMovimentacoesByConta(contaId)
         }
 
+        fun getMovimentacoesPagasByConta(contaId: String): Flow<List<MovimentacaoEntity>> {
+            return movimentacaoDao.getMovimentacoesPagasByConta(contaId)
+        }
+
         suspend fun deleteMovimentacaoById(movimentacaoId: String) {
             movimentacaoDao.deleteById(movimentacaoId)
         }

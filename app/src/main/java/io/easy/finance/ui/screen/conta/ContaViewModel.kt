@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.easy.finance.domain.entity.Conta
+import io.easy.finance.domain.usecase.CalcularSaldoConta
 import io.easy.finance.domain.usecase.CadastrarConta
 import io.easy.finance.domain.usecase.ObterContas
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -21,6 +23,7 @@ class ContaViewModel
     constructor(
         private val cadastrarConta: CadastrarConta,
         private val obterContas: ObterContas,
+        private val calcularSaldoConta: CalcularSaldoConta,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(ContaUiState())
         val uiState: StateFlow<ContaUiState> = _uiState.asStateFlow()
@@ -50,7 +53,31 @@ class ContaViewModel
                                 errorMessage = null,
                             )
                         }
+
+                        calcularSaldosDeTodasContas(contas.map { it.id })
                     }
+            }
+        }
+
+        private fun calcularSaldosDeTodasContas(contaIds: List<String>) {
+            viewModelScope.launch {
+                val flows = contaIds.map { contaId ->
+                    calcularSaldoConta(contaId)
+                }
+
+                combine(flows) { saldos ->
+                    contaIds.zip(saldos).toMap()
+                }.catch { error ->
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = error.message ?: "Erro ao calcular saldos",
+                        )
+                    }
+                }.collect { saldosMap ->
+                    _uiState.update {
+                        it.copy(saldosCalculados = saldosMap)
+                    }
+                }
             }
         }
 

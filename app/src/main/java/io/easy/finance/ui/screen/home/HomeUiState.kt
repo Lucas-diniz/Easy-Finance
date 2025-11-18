@@ -6,6 +6,7 @@ import io.easy.finance.domain.entity.Movimentacao
 data class HomeUiState(
     val contas: List<Conta> = emptyList(),
     val movimentacoes: List<Movimentacao> = emptyList(),
+    val saldosCalculados: Map<String, Long> = emptyMap(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
 )

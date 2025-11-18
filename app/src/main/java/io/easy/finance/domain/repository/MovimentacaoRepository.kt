@@ -14,5 +14,7 @@ interface MovimentacaoRepository {
 
     fun getMovimentacoesByConta(contaId: String): Flow<List<Movimentacao>>
 
+    fun getMovimentacoesPagasByConta(contaId: String): Flow<List<Movimentacao>>
+
     suspend fun deleteById(movimentacaoId: String)
 }

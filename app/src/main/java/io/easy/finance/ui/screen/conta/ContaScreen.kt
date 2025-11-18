@@ -90,7 +90,10 @@ fun ContaScreen(viewModel: ContaViewModel = hiltViewModel()) {
                     modifier = Modifier.padding(16.dp),
                 )
             } else {
-                ListaContas(contas = uiState.contas)
+                ListaContas(
+                    contas = uiState.contas,
+                    saldosCalculados = uiState.saldosCalculados,
+                )
             }
         }
     }
@@ -164,18 +167,25 @@ fun FormularioConta(
 }
 
 @Composable
-fun ListaContas(contas: List<Conta>) {
+fun ListaContas(
+    contas: List<Conta>,
+    saldosCalculados: Map<String, Long>,
+) {
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(contas) { conta ->
-            ContaItem(conta = conta)
+            val saldoCalculado = saldosCalculados[conta.id] ?: conta.saldo
+            ContaItem(conta = conta, saldoCalculado = saldoCalculado)
         }
     }
 }
 
 @Composable
-fun ContaItem(conta: Conta) {
+fun ContaItem(
+    conta: Conta,
+    saldoCalculado: Long,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -199,10 +209,10 @@ fun ContaItem(conta: Conta) {
                 )
             }
             Text(
-                text = "R$ ${conta.saldo / 100.0}",
+                text = "R$ ${String.format("%.2f", saldoCalculado / 100.0)}",
                 style = MaterialTheme.typography.titleMedium,
                 color =
-                    if (conta.saldo >= 0) {
+                    if (saldoCalculado >= 0) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.error

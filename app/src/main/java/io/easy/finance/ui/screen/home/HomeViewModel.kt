@@ -3,7 +3,9 @@ package io.easy.finance.ui.screen.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.easy.finance.domain.entity.Status
 import io.easy.finance.domain.entity.Tipo
+import io.easy.finance.domain.usecase.CalcularSaldoConta
 import io.easy.finance.domain.usecase.ObterContas
 import io.easy.finance.domain.usecase.ObterMovimentacoes
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +24,7 @@ class HomeViewModel
     constructor(
         private val obterContas: ObterContas,
         private val obterMovimentacoes: ObterMovimentacoes,
+        private val calcularSaldoConta: CalcularSaldoConta,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(HomeUiState())
         val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -54,6 +57,30 @@ class HomeViewModel
                             isLoading = false,
                             errorMessage = null,
                         )
+                    }
+
+                    calcularSaldosDeTodasContas(contas.map { it.id })
+                }
+            }
+        }
+
+        private fun calcularSaldosDeTodasContas(contaIds: List<String>) {
+            viewModelScope.launch {
+                val flows = contaIds.map { contaId ->
+                    calcularSaldoConta(contaId)
+                }
+
+                combine(flows) { saldos ->
+                    contaIds.zip(saldos).toMap()
+                }.catch { error ->
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = error.message ?: "Erro ao calcular saldos",
+                        )
+                    }
+                }.collect { saldosMap ->
+                    _uiState.update {
+                        it.copy(saldosCalculados = saldosMap)
                     }
                 }
             }
@@ -109,11 +136,13 @@ class HomeViewModel
                 val totalEntrada =
                     movimentacoesDoMes
                         .filter { it.tipo == Tipo.ENTRADA }
+                        .filter { it.status == Status.PAGO }
                         .sumOf { it.valor }
 
                 val totalSaida =
                     movimentacoesDoMes
                         .filter { it.tipo == Tipo.SAIDA }
+                        .filter { it.status == Status.PAGO }
                         .sumOf { it.valor }
 
                 MovimentacaoMensal(

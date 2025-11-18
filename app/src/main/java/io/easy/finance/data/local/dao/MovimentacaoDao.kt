@@ -25,6 +25,9 @@ interface MovimentacaoDao {
     @Query("SELECT * FROM movimentacoes WHERE contaId = :contaId ORDER BY data DESC")
     fun getMovimentacoesByConta(contaId: String): Flow<List<MovimentacaoEntity>>
 
+    @Query("SELECT * FROM movimentacoes WHERE contaId = :contaId AND status = 'PAGO' ORDER BY data DESC")
+    fun getMovimentacoesPagasByConta(contaId: String): Flow<List<MovimentacaoEntity>>
+
     @Query("DELETE FROM movimentacoes WHERE id = :movimentacaoId")
     suspend fun deleteById(movimentacaoId: String)
 

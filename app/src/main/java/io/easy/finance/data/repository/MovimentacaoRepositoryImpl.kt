@@ -48,6 +48,16 @@ class MovimentacaoRepositoryImpl
                 }
         }
 
+        override fun getMovimentacoesPagasByConta(contaId: String): Flow<List<Movimentacao>> {
+            return localDataSource.getMovimentacoesPagasByConta(contaId)
+                .map { entities ->
+                    entities.mapNotNull { entity ->
+                        val conta = localDataSource.getContaById(entity.contaId)
+                        conta?.let { entity.toDomain(it.toDomain()) }
+                    }
+                }
+        }
+
         override suspend fun deleteById(movimentacaoId: String) {
             localDataSource.deleteMovimentacaoById(movimentacaoId)
         }

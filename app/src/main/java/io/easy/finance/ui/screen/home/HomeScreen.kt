@@ -127,7 +127,10 @@ fun HomeScreen(
                         }
                     }
                 } else {
-                    CarouselContas(contas = uiState.contas)
+                    CarouselContas(
+                        contas = uiState.contas,
+                        saldosCalculados = uiState.saldosCalculados,
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -171,7 +174,10 @@ fun HomeScreen(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CarouselContas(contas: List<Conta>) {
+fun CarouselContas(
+    contas: List<Conta>,
+    saldosCalculados: Map<String, Long>,
+) {
     val pagerState = rememberPagerState(pageCount = { contas.size })
 
     Column {
@@ -179,7 +185,9 @@ fun CarouselContas(contas: List<Conta>) {
             state = pagerState,
             modifier = Modifier.fillMaxWidth(),
         ) { page ->
-            ContaCard(conta = contas[page])
+            val conta = contas[page]
+            val saldoCalculado = saldosCalculados[conta.id] ?: conta.saldo
+            ContaCard(conta = conta, saldoCalculado = saldoCalculado)
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -210,7 +218,10 @@ fun CarouselContas(contas: List<Conta>) {
 }
 
 @Composable
-fun ContaCard(conta: Conta) {
+fun ContaCard(
+    conta: Conta,
+    saldoCalculado: Long,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
@@ -229,10 +240,10 @@ fun ContaCard(conta: Conta) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "R$ ${String.format("%.2f", conta.saldo / 100.0)}",
+                text = "R$ ${String.format("%.2f", saldoCalculado / 100.0)}",
                 style = MaterialTheme.typography.displaySmall,
                 color =
-                    if (conta.saldo >= 0) {
+                    if (saldoCalculado >= 0) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.error
