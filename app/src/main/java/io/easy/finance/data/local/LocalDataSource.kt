@@ -39,6 +39,10 @@ class LocalDataSource
             movimentacaoDao.insert(movimentacao)
         }
 
+        suspend fun updateMovimentacao(movimentacao: MovimentacaoEntity) {
+            movimentacaoDao.update(movimentacao)
+        }
+
         fun getAllMovimentacoes(): Flow<List<MovimentacaoEntity>> {
             return movimentacaoDao.getAllMovimentacoes()
         }

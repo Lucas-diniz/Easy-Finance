@@ -278,11 +278,12 @@ fun FormularioMovimentacao(
             Button(
                 onClick = {
                     val valor = valorText.toLongOrNull() ?: 0L
-                    val data = try {
-                        LocalDate.parse(dataText, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                    } catch (e: Exception) {
-                        LocalDate.now()
-                    }
+                    val data =
+                        try {
+                            LocalDate.parse(dataText, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        } catch (e: Exception) {
+                            LocalDate.now()
+                        }
 
                     if (tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank()) {
                         onSalvar(tag, contaSelecionada!!, tipoSelecionado, statusSelecionado, descricao, valor, data)

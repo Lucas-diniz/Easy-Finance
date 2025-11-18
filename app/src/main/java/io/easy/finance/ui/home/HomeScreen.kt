@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -33,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -99,9 +97,10 @@ fun HomeScreen(
                         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                     ) {
                         Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(32.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -154,17 +153,19 @@ fun CarouselContas(contas: List<Conta>) {
             horizontalArrangement = Arrangement.Center,
         ) {
             repeat(contas.size) { index ->
-                val color = if (pagerState.currentPage == index) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                }
+                val color =
+                    if (pagerState.currentPage == index) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    }
                 Box(
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(color),
+                    modifier =
+                        Modifier
+                            .padding(4.dp)
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(color),
                 )
             }
         }
@@ -178,9 +179,10 @@ fun ContaCard(conta: Conta) {
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -192,11 +194,12 @@ fun ContaCard(conta: Conta) {
             Text(
                 text = "R$ ${String.format("%.2f", conta.saldo / 100.0)}",
                 style = MaterialTheme.typography.displaySmall,
-                color = if (conta.saldo >= 0) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
+                color =
+                    if (conta.saldo >= 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -216,15 +219,17 @@ fun CarouselMovimentacoesMensais(
     movimentacoesMensais: List<MovimentacaoMensal>,
     onClickCard: (Int, Int) -> Unit,
 ) {
-    val mesAtualIndex = movimentacoesMensais.indexOfFirst {
-        val mesAtual = YearMonth.now()
-        it.mes == mesAtual.monthValue && it.ano == mesAtual.year
-    }.coerceAtLeast(0)
+    val mesAtualIndex =
+        movimentacoesMensais.indexOfFirst {
+            val mesAtual = YearMonth.now()
+            it.mes == mesAtual.monthValue && it.ano == mesAtual.year
+        }.coerceAtLeast(0)
 
-    val pagerState = rememberPagerState(
-        initialPage = mesAtualIndex,
-        pageCount = { movimentacoesMensais.size },
-    )
+    val pagerState =
+        rememberPagerState(
+            initialPage = mesAtualIndex,
+            pageCount = { movimentacoesMensais.size },
+        )
 
     Column {
         HorizontalPager(
@@ -245,17 +250,19 @@ fun CarouselMovimentacoesMensais(
             horizontalArrangement = Arrangement.Center,
         ) {
             repeat(movimentacoesMensais.size) { index ->
-                val color = if (pagerState.currentPage == index) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                }
+                val color =
+                    if (pagerState.currentPage == index) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    }
                 Box(
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(color),
+                    modifier =
+                        Modifier
+                            .padding(4.dp)
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(color),
                 )
             }
         }
@@ -267,9 +274,10 @@ fun MovimentacaoMensalCard(
     movimentacao: MovimentacaoMensal,
     onClick: () -> Unit = {},
 ) {
-    val mesNome = java.time.Month.of(movimentacao.mes)
-        .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
-        .replaceFirstChar { it.uppercase() }
+    val mesNome =
+        java.time.Month.of(movimentacao.mes)
+            .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
+            .replaceFirstChar { it.uppercase() }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -277,9 +285,10 @@ fun MovimentacaoMensalCard(
         onClick = onClick,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
         ) {
             Text(
                 text = "$mesNome ${movimentacao.ano}",
@@ -330,10 +339,11 @@ fun MovimentacaoMensalCard(
 
             // Divisor
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -351,11 +361,12 @@ fun MovimentacaoMensalCard(
                 Text(
                     text = "R$ ${String.format("%.2f", movimentacao.diferenca / 100.0)}",
                     style = MaterialTheme.typography.titleLarge,
-                    color = if (movimentacao.diferenca >= 0) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
+                    color =
+                        if (movimentacao.diferenca >= 0) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
                 )
             }
         }

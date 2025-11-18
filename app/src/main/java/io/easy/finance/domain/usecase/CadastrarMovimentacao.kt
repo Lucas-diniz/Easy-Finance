@@ -4,10 +4,12 @@ import io.easy.finance.domain.entity.Movimentacao
 import io.easy.finance.domain.repository.MovimentacaoRepository
 import javax.inject.Inject
 
-class CadastrarMovimentacao @Inject constructor(
-    private val repository: MovimentacaoRepository,
-) {
-    suspend operator fun invoke(movimentacao: Movimentacao) {
-        repository.insert(movimentacao)
+class CadastrarMovimentacao
+    @Inject
+    constructor(
+        private val repository: MovimentacaoRepository,
+    ) {
+        suspend operator fun invoke(movimentacao: Movimentacao) {
+            repository.insert(movimentacao)
+        }
     }
-}

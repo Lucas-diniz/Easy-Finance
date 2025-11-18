@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import io.easy.finance.data.local.entity.MovimentacaoEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -11,6 +12,9 @@ import kotlinx.coroutines.flow.Flow
 interface MovimentacaoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(movimentacao: MovimentacaoEntity)
+
+    @Update
+    suspend fun update(movimentacao: MovimentacaoEntity)
 
     @Query("SELECT * FROM movimentacoes ORDER BY data DESC")
     fun getAllMovimentacoes(): Flow<List<MovimentacaoEntity>>

@@ -18,6 +18,10 @@ class MovimentacaoRepositoryImpl
             localDataSource.insertMovimentacao(movimentacao.toEntity())
         }
 
+        override suspend fun update(movimentacao: Movimentacao) {
+            localDataSource.updateMovimentacao(movimentacao.toEntity())
+        }
+
         override fun getAllMovimentacoes(): Flow<List<Movimentacao>> {
             return localDataSource.getAllMovimentacoes()
                 .map { entities ->

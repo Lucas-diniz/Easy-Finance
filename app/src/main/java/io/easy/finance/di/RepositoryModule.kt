@@ -19,5 +19,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindMovimentacaoRepository(movimentacaoRepositoryImpl: MovimentacaoRepositoryImpl): MovimentacaoRepository
+    abstract fun bindMovimentacaoRepository(
+        movimentacaoRepositoryImpl: MovimentacaoRepositoryImpl,
+    ): MovimentacaoRepository
 }

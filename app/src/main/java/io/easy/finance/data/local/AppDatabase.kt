@@ -17,5 +17,6 @@ import io.easy.finance.data.local.entity.MovimentacaoEntity
 @TypeConverters(DateConverter::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun contaDao(): ContaDao
+
     abstract fun movimentacaoDao(): MovimentacaoDao
 }

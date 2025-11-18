@@ -5,8 +5,14 @@ import kotlinx.coroutines.flow.Flow
 
 interface MovimentacaoRepository {
     suspend fun insert(movimentacao: Movimentacao)
+
+    suspend fun update(movimentacao: Movimentacao)
+
     fun getAllMovimentacoes(): Flow<List<Movimentacao>>
+
     suspend fun getMovimentacaoById(movimentacaoId: String): Movimentacao?
+
     fun getMovimentacoesByConta(contaId: String): Flow<List<Movimentacao>>
+
     suspend fun deleteById(movimentacaoId: String)
 }
