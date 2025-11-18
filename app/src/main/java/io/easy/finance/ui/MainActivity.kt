@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
-import io.easy.finance.ui.movimentacao.MovimentacaoScreen
+import io.easy.finance.ui.home.HomeScreen
 import io.easy.finance.ui.theme.EasyFinanceTheme
 
 @AndroidEntryPoint
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             EasyFinanceTheme {
-                MovimentacaoScreen()
+                HomeScreen()
             }
         }
     }

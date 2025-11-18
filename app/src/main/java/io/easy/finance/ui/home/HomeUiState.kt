@@ -1,0 +1,19 @@
+package io.easy.finance.ui.home
+
+import io.easy.finance.domain.entity.Conta
+import io.easy.finance.domain.entity.Movimentacao
+
+data class HomeUiState(
+    val contas: List<Conta> = emptyList(),
+    val movimentacoes: List<Movimentacao> = emptyList(),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+)
+
+data class MovimentacaoMensal(
+    val mes: Int,
+    val ano: Int,
+    val totalEntrada: Long,
+    val totalSaida: Long,
+    val diferenca: Long,
+)
