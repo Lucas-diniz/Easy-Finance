@@ -39,25 +39,23 @@ class HomeViewModel
                     obterMovimentacoes(),
                 ) { contas, movimentacoes ->
                     Pair(contas, movimentacoes)
+                }.catch { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message ?: "Erro ao carregar dados",
+                        )
+                    }
+                }.collect { (contas, movimentacoes) ->
+                    _uiState.update {
+                        it.copy(
+                            contas = contas,
+                            movimentacoes = movimentacoes,
+                            isLoading = false,
+                            errorMessage = null,
+                        )
+                    }
                 }
-                    .catch { error ->
-                        _uiState.update {
-                            it.copy(
-                                isLoading = false,
-                                errorMessage = error.message ?: "Erro ao carregar dados",
-                            )
-                        }
-                    }
-                    .collect { (contas, movimentacoes) ->
-                        _uiState.update {
-                            it.copy(
-                                contas = contas,
-                                movimentacoes = movimentacoes,
-                                isLoading = false,
-                                errorMessage = null,
-                            )
-                        }
-                    }
             }
         }
 
