@@ -1,0 +1,143 @@
+package io.easy.finance.ui.detalhemes
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.easy.finance.domain.entity.Conta
+import io.easy.finance.domain.entity.Movimentacao
+import io.easy.finance.domain.entity.Status
+import io.easy.finance.domain.entity.Tipo
+import io.easy.finance.domain.usecase.CadastrarMovimentacao
+import io.easy.finance.domain.usecase.ObterContas
+import io.easy.finance.domain.usecase.ObterMovimentacoes
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.UUID
+import javax.inject.Inject
+
+@HiltViewModel
+class DetalheMesViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val obterMovimentacoes: ObterMovimentacoes,
+    private val obterContas: ObterContas,
+    private val cadastrarMovimentacao: CadastrarMovimentacao,
+) : ViewModel() {
+
+    private val mes: Int = checkNotNull(savedStateHandle["mes"])
+    private val ano: Int = checkNotNull(savedStateHandle["ano"])
+
+    private val _uiState = MutableStateFlow(
+        DetalheMesUiState(
+            mes = mes,
+            ano = ano,
+        ),
+    )
+    val uiState: StateFlow<DetalheMesUiState> = _uiState.asStateFlow()
+
+    init {
+        carregarDados()
+    }
+
+    private fun carregarDados() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            combine(
+                obterMovimentacoes(),
+                obterContas(),
+            ) { movimentacoes, contas ->
+                Pair(movimentacoes, contas)
+            }
+                .catch { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message ?: "Erro ao carregar dados",
+                        )
+                    }
+                }
+                .collect { (movimentacoes, contas) ->
+                    val movimentacoesDoMes = movimentacoes.filter {
+                        it.data.monthValue == mes && it.data.year == ano
+                    }
+
+                    val entradas = movimentacoesDoMes.filter { it.tipo == Tipo.ENTRADA }
+                    val saidas = movimentacoesDoMes.filter { it.tipo == Tipo.SAIDA }
+
+                    _uiState.update {
+                        it.copy(
+                            movimentacoesEntrada = entradas,
+                            movimentacaosSaida = saidas,
+                            contas = contas,
+                            isLoading = false,
+                            errorMessage = null,
+                        )
+                    }
+                }
+        }
+    }
+
+    fun mostrarDialogNovaMovimentacao() {
+        _uiState.update { it.copy(mostrarDialogNovaMovimentacao = true) }
+    }
+
+    fun esconderDialogNovaMovimentacao() {
+        _uiState.update { it.copy(mostrarDialogNovaMovimentacao = false) }
+    }
+
+    fun salvarMovimentacao(
+        tag: String,
+        conta: Conta,
+        tipo: Tipo,
+        status: Status,
+        descricao: String,
+        valor: Long,
+        data: LocalDate,
+    ) {
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(isLoading = true) }
+
+                val novaMovimentacao =
+                    Movimentacao(
+                        id = UUID.randomUUID().toString(),
+                        tag = tag,
+                        conta = conta,
+                        tipo = tipo,
+                        status = status,
+                        descricao = descricao,
+                        valor = valor,
+                        data = data,
+                    )
+
+                cadastrarMovimentacao(novaMovimentacao)
+
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = null,
+                        mostrarDialogNovaMovimentacao = false,
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "Erro ao salvar movimentação",
+                    )
+                }
+            }
+        }
+    }
+
+    fun limparErro() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+}

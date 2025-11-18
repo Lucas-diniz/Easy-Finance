@@ -4,8 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import io.easy.finance.ui.home.HomeScreen
+import io.easy.finance.navigation.AppNavHost
 import io.easy.finance.ui.theme.EasyFinanceTheme
 
 @AndroidEntryPoint
@@ -15,7 +16,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             EasyFinanceTheme {
-                HomeScreen()
+                val navController = rememberNavController()
+                AppNavHost(navController = navController)
             }
         }
     }

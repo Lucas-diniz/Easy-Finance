@@ -44,7 +44,10 @@ import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(
+    viewModel: HomeViewModel = hiltViewModel(),
+    onNavigateToDetalheMes: (Int, Int) -> Unit = { _, _ -> },
+) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -121,7 +124,10 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
 
-                CarouselMovimentacoesMensais(movimentacoesMensais = movimentacoesMensais)
+                CarouselMovimentacoesMensais(
+                    movimentacoesMensais = movimentacoesMensais,
+                    onClickCard = onNavigateToDetalheMes,
+                )
             }
         }
     }
@@ -206,7 +212,10 @@ fun ContaCard(conta: Conta) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CarouselMovimentacoesMensais(movimentacoesMensais: List<MovimentacaoMensal>) {
+fun CarouselMovimentacoesMensais(
+    movimentacoesMensais: List<MovimentacaoMensal>,
+    onClickCard: (Int, Int) -> Unit,
+) {
     val mesAtualIndex = movimentacoesMensais.indexOfFirst {
         val mesAtual = YearMonth.now()
         it.mes == mesAtual.monthValue && it.ano == mesAtual.year
@@ -222,7 +231,10 @@ fun CarouselMovimentacoesMensais(movimentacoesMensais: List<MovimentacaoMensal>)
             state = pagerState,
             modifier = Modifier.fillMaxWidth(),
         ) { page ->
-            MovimentacaoMensalCard(movimentacao = movimentacoesMensais[page])
+            MovimentacaoMensalCard(
+                movimentacao = movimentacoesMensais[page],
+                onClick = { onClickCard(movimentacoesMensais[page].mes, movimentacoesMensais[page].ano) },
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -251,7 +263,10 @@ fun CarouselMovimentacoesMensais(movimentacoesMensais: List<MovimentacaoMensal>)
 }
 
 @Composable
-fun MovimentacaoMensalCard(movimentacao: MovimentacaoMensal) {
+fun MovimentacaoMensalCard(
+    movimentacao: MovimentacaoMensal,
+    onClick: () -> Unit = {},
+) {
     val mesNome = java.time.Month.of(movimentacao.mes)
         .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
         .replaceFirstChar { it.uppercase() }
@@ -259,6 +274,7 @@ fun MovimentacaoMensalCard(movimentacao: MovimentacaoMensal) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        onClick = onClick,
     ) {
         Column(
             modifier = Modifier
