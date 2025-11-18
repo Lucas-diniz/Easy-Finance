@@ -1,4 +1,4 @@
-package io.easy.finance.ui.home
+package io.easy.finance.ui.screen.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

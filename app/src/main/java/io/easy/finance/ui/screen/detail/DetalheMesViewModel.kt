@@ -1,4 +1,4 @@
-package io.easy.finance.ui.detalhemes
+package io.easy.finance.ui.screen.detail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel

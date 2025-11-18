@@ -1,4 +1,4 @@
-package io.easy.finance.ui.conta
+package io.easy.finance.ui.screen.conta
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

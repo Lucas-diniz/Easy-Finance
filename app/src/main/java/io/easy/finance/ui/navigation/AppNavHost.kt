@@ -1,4 +1,4 @@
-package io.easy.finance.navigation
+package io.easy.finance.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -6,10 +6,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import io.easy.finance.ui.conta.ContaScreen
-import io.easy.finance.ui.detalhemes.DetalheMesScreen
-import io.easy.finance.ui.home.HomeScreen
-import io.easy.finance.ui.movimentacao.MovimentacaoScreen
+import io.easy.finance.ui.screen.conta.ContaScreen
+import io.easy.finance.ui.screen.detail.DetalheMesScreen
+import io.easy.finance.ui.screen.home.HomeScreen
+import io.easy.finance.ui.screen.movimentacao.MovimentacaoScreen
 
 /**
  * NavHost principal do aplicativo.
@@ -35,6 +35,9 @@ fun AppNavHost(
             HomeScreen(
                 onNavigateToDetalheMes = { mes, ano ->
                     navController.navigate(AppRoute.DetalheMes(mes = mes, ano = ano))
+                },
+                onNavigateToConta = {
+                    navController.navigate(AppRoute.Conta)
                 },
             )
         }

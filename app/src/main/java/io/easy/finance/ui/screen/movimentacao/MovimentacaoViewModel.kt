@@ -1,4 +1,4 @@
-package io.easy.finance.ui.movimentacao
+package io.easy.finance.ui.screen.movimentacao
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

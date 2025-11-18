@@ -1,4 +1,4 @@
-package io.easy.finance.navigation
+package io.easy.finance.ui.navigation
 
 import kotlinx.serialization.Serializable
 

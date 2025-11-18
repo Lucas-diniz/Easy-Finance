@@ -1,4 +1,4 @@
-package io.easy.finance.ui.detalhemes
+package io.easy.finance.ui.screen.detail
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -22,8 +22,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,6 +63,7 @@ import io.easy.finance.domain.entity.Movimentacao
 import io.easy.finance.domain.entity.Status
 import io.easy.finance.domain.entity.Tipo
 import java.time.LocalDate
+import java.time.Month
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -85,7 +86,7 @@ fun DetalheMesScreen(
     }
 
     val mesNome =
-        java.time.Month.of(mes)
+        Month.of(mes)
             .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
             .replaceFirstChar { it.uppercase() }
 
@@ -324,16 +325,12 @@ fun MovimentacaoItemComSwipe(
         rememberSwipeToDismissBoxState(
             confirmValueChange = { dismissValue ->
                 when (dismissValue) {
-                    SwipeToDismissBoxValue.StartToEnd -> {
-                        // Swipe da esquerda para direita -> Editar
-                        onEdit()
-                        false // Retorna false para resetar o estado
-                    }
                     SwipeToDismissBoxValue.EndToStart -> {
                         // Swipe da direita para esquerda -> Deletar
                         onDelete()
                         false // Retorna false para resetar o estado
                     }
+                    SwipeToDismissBoxValue.StartToEnd -> false
                     SwipeToDismissBoxValue.Settled -> false
                 }
             },
@@ -342,26 +339,24 @@ fun MovimentacaoItemComSwipe(
 
     SwipeToDismissBox(
         state = dismissState,
+        enableDismissFromStartToEnd = false,
         backgroundContent = {
             val backgroundColor =
                 when (dismissState.targetValue) {
-                    SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.primaryContainer
                     SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
-                    SwipeToDismissBoxValue.Settled -> MaterialTheme.colorScheme.surface
+                    else -> MaterialTheme.colorScheme.surface
                 }
 
             val icon =
                 when (dismissState.targetValue) {
-                    SwipeToDismissBoxValue.StartToEnd -> Icons.Default.Edit
                     SwipeToDismissBoxValue.EndToStart -> Icons.Default.Delete
-                    SwipeToDismissBoxValue.Settled -> null
+                    else -> null
                 }
 
             val alignment =
                 when (dismissState.targetValue) {
-                    SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
                     SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
-                    SwipeToDismissBoxValue.Settled -> Alignment.Center
+                    else -> Alignment.Center
                 }
 
             Box(
@@ -377,26 +372,28 @@ fun MovimentacaoItemComSwipe(
                         imageVector = it,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
-                        tint =
-                            when (dismissState.targetValue) {
-                                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.onPrimaryContainer
-                                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.onErrorContainer
-                                SwipeToDismissBoxValue.Settled -> MaterialTheme.colorScheme.onSurface
-                            },
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
                     )
                 }
             }
         },
     ) {
-        MovimentacaoItemSimples(movimentacao = movimentacao)
+        MovimentacaoItemSimples(
+            movimentacao = movimentacao,
+            onClick = onEdit,
+        )
     }
 }
 
 @Composable
-fun MovimentacaoItemSimples(movimentacao: Movimentacao) {
+fun MovimentacaoItemSimples(
+    movimentacao: Movimentacao,
+    onClick: () -> Unit = {},
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        onClick = onClick,
     ) {
         Row(
             modifier =
@@ -459,7 +456,7 @@ fun DialogNovaMovimentacao(
     isLoading: Boolean,
 ) {
     var tag by rememberSaveable { mutableStateOf("") }
-    var contaSelecionada by remember { mutableStateOf<Conta?>(null) }
+    var contaSelecionada by remember { mutableStateOf<Conta?>(contas.firstOrNull()) }
     var tipoSelecionado by remember { mutableStateOf(Tipo.SAIDA) }
     var statusSelecionado by remember { mutableStateOf(Status.PENDENTE) }
     var descricao by rememberSaveable { mutableStateOf("") }
@@ -499,18 +496,28 @@ fun DialogNovaMovimentacao(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                if (contas.isEmpty()) {
+                    Text(
+                        text = "Atenção: Nenhuma conta cadastrada. Cadastre uma conta primeiro.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                }
+
                 ExposedDropdownMenuBox(
                     expanded = contaExpandida,
-                    onExpandedChange = { contaExpandida = !contaExpandida && !isLoading },
+                    onExpandedChange = { contaExpandida = !contaExpandida && !isLoading && contas.isNotEmpty() },
                 ) {
                     OutlinedTextField(
-                        value = contaSelecionada?.nome ?: "",
+                        value = contaSelecionada?.nome ?: if (contas.isEmpty()) "Nenhuma conta disponível" else "",
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Conta") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = contaExpandida) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(),
-                        enabled = !isLoading,
+                        enabled = !isLoading && contas.isNotEmpty(),
+                        isError = contas.isEmpty(),
                     )
                     ExposedDropdownMenu(
                         expanded = contaExpandida,
@@ -658,7 +665,7 @@ fun DialogNovaMovimentacao(
                                 )
                             }
                         },
-                        enabled = tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank() && !isLoading,
+                        enabled = tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank() && !isLoading && contas.isNotEmpty(),
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp))
@@ -982,7 +989,7 @@ fun DialogConfirmarDeletar(
                         onClick = onConfirmar,
                         enabled = !isLoading,
                         colors =
-                            androidx.compose.material3.ButtonDefaults.buttonColors(
+                            ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
                             ),
                     ) {

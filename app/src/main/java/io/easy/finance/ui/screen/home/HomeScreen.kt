@@ -1,4 +1,4 @@
-package io.easy.finance.ui.home
+package io.easy.finance.ui.screen.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -15,9 +15,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -36,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.easy.finance.domain.entity.Conta
+import java.time.Month
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
@@ -45,6 +50,7 @@ import java.util.Locale
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToDetalheMes: (Int, Int) -> Unit = { _, _ -> },
+    onNavigateToConta: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -62,6 +68,16 @@ fun HomeScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onNavigateToConta,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Cadastrar Conta",
+                )
+            }
+        },
     ) { paddingValues ->
         Column(
             modifier =
@@ -123,10 +139,31 @@ fun HomeScreen(
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
 
-                CarouselMovimentacoesMensais(
-                    movimentacoesMensais = movimentacoesMensais,
-                    onClickCard = onNavigateToDetalheMes,
-                )
+                if (movimentacoesMensais.isEmpty()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "Nenhuma movimentação cadastrada",
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                } else {
+                    CarouselMovimentacoesMensais(
+                        movimentacoesMensais = movimentacoesMensais,
+                        onClickCard = onNavigateToDetalheMes,
+                    )
+                }
             }
         }
     }
@@ -275,7 +312,7 @@ fun MovimentacaoMensalCard(
     onClick: () -> Unit = {},
 ) {
     val mesNome =
-        java.time.Month.of(movimentacao.mes)
+        Month.of(movimentacao.mes)
             .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
             .replaceFirstChar { it.uppercase() }
 

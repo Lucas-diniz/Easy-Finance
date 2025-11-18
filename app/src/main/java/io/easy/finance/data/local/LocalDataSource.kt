@@ -31,10 +31,6 @@ class LocalDataSource
             contaDao.deleteById(contaId)
         }
 
-        suspend fun deleteAllContas() {
-            contaDao.deleteAll()
-        }
-
         suspend fun insertMovimentacao(movimentacao: MovimentacaoEntity) {
             movimentacaoDao.insert(movimentacao)
         }
@@ -57,9 +53,5 @@ class LocalDataSource
 
         suspend fun deleteMovimentacaoById(movimentacaoId: String) {
             movimentacaoDao.deleteById(movimentacaoId)
-        }
-
-        suspend fun deleteAllMovimentacoes() {
-            movimentacaoDao.deleteAll()
         }
     }

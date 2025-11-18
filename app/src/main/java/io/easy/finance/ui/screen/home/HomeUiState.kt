@@ -1,4 +1,4 @@
-package io.easy.finance.ui.home
+package io.easy.finance.ui.screen.home
 
 import io.easy.finance.domain.entity.Conta
 import io.easy.finance.domain.entity.Movimentacao

@@ -1,4 +1,4 @@
-package io.easy.finance.ui.movimentacao
+package io.easy.finance.ui.screen.movimentacao
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -114,7 +114,7 @@ fun FormularioMovimentacao(
     isLoading: Boolean,
 ) {
     var tag by rememberSaveable { mutableStateOf("") }
-    var contaSelecionada by remember { mutableStateOf<Conta?>(null) }
+    var contaSelecionada by remember { mutableStateOf<Conta?>(contas.firstOrNull()) }
     var tipoSelecionado by remember { mutableStateOf(Tipo.SAIDA) }
     var statusSelecionado by remember { mutableStateOf(Status.PENDENTE) }
     var descricao by rememberSaveable { mutableStateOf("") }
@@ -151,18 +151,28 @@ fun FormularioMovimentacao(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            if (contas.isEmpty()) {
+                Text(
+                    text = "Atenção: Nenhuma conta cadastrada. Cadastre uma conta primeiro.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            }
+
             ExposedDropdownMenuBox(
                 expanded = contaExpandida,
-                onExpandedChange = { contaExpandida = !contaExpandida && !isLoading },
+                onExpandedChange = { contaExpandida = !contaExpandida && !isLoading && contas.isNotEmpty() },
             ) {
                 OutlinedTextField(
-                    value = contaSelecionada?.nome ?: "",
+                    value = contaSelecionada?.nome ?: if (contas.isEmpty()) "Nenhuma conta disponível" else "",
                     onValueChange = {},
                     readOnly = true,
                     label = { Text("Conta") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = contaExpandida) },
                     modifier = Modifier.fillMaxWidth().menuAnchor(),
-                    enabled = !isLoading,
+                    enabled = !isLoading && contas.isNotEmpty(),
+                    isError = contas.isEmpty(),
                 )
                 ExposedDropdownMenu(
                     expanded = contaExpandida,
@@ -288,14 +298,14 @@ fun FormularioMovimentacao(
                     if (tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank()) {
                         onSalvar(tag, contaSelecionada!!, tipoSelecionado, statusSelecionado, descricao, valor, data)
                         tag = ""
-                        contaSelecionada = null
+                        contaSelecionada = contas.firstOrNull()
                         descricao = ""
                         valorText = ""
                         dataText = ""
                     }
                 },
                 modifier = Modifier.align(Alignment.End),
-                enabled = tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank() && !isLoading,
+                enabled = tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank() && !isLoading && contas.isNotEmpty(),
             ) {
                 if (isLoading) {
                     CircularProgressIndicator()
