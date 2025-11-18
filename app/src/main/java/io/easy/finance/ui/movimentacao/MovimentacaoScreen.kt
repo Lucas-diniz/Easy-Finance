@@ -1,0 +1,378 @@
+package io.easy.finance.ui.movimentacao
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import io.easy.finance.domain.entity.Conta
+import io.easy.finance.domain.entity.Movimentacao
+import io.easy.finance.domain.entity.Status
+import io.easy.finance.domain.entity.Tipo
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+@Composable
+fun MovimentacaoScreen(viewModel: MovimentacaoViewModel = hiltViewModel()) {
+    val uiState by viewModel.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            viewModel.limparErro()
+        }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+    ) { paddingValues ->
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp),
+        ) {
+            Text(
+                text = "Movimentações",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
+
+            FormularioMovimentacao(
+                contas = uiState.contas,
+                onSalvar = { tag, conta, tipo, status, descricao, valor, data ->
+                    viewModel.salvarMovimentacao(tag, conta, tipo, status, descricao, valor, data)
+                },
+                isLoading = uiState.isLoading,
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "Movimentações Cadastradas",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+
+            if (uiState.isLoading && uiState.movimentacoes.isEmpty()) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+            } else if (uiState.movimentacoes.isEmpty()) {
+                Text(
+                    text = "Nenhuma movimentação cadastrada",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(16.dp),
+                )
+            } else {
+                ListaMovimentacoes(movimentacoes = uiState.movimentacoes)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FormularioMovimentacao(
+    contas: List<Conta>,
+    onSalvar: (String, Conta, Tipo, Status, String, Long, LocalDate) -> Unit,
+    isLoading: Boolean,
+) {
+    var tag by rememberSaveable { mutableStateOf("") }
+    var contaSelecionada by remember { mutableStateOf<Conta?>(null) }
+    var tipoSelecionado by remember { mutableStateOf(Tipo.SAIDA) }
+    var statusSelecionado by remember { mutableStateOf(Status.PENDENTE) }
+    var descricao by rememberSaveable { mutableStateOf("") }
+    var valorText by rememberSaveable { mutableStateOf("") }
+    var dataText by rememberSaveable { mutableStateOf("") }
+
+    var contaExpandida by remember { mutableStateOf(false) }
+    var tipoExpandido by remember { mutableStateOf(false) }
+    var statusExpandido by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+        ) {
+            Text(
+                text = "Nova Movimentação",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+
+            OutlinedTextField(
+                value = tag,
+                onValueChange = { tag = it },
+                label = { Text("Tag") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isLoading,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ExposedDropdownMenuBox(
+                expanded = contaExpandida,
+                onExpandedChange = { contaExpandida = !contaExpandida && !isLoading },
+            ) {
+                OutlinedTextField(
+                    value = contaSelecionada?.nome ?: "",
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Conta") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = contaExpandida) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    enabled = !isLoading,
+                )
+                ExposedDropdownMenu(
+                    expanded = contaExpandida,
+                    onDismissRequest = { contaExpandida = false },
+                ) {
+                    contas.forEach { conta ->
+                        DropdownMenuItem(
+                            text = { Text(conta.nome) },
+                            onClick = {
+                                contaSelecionada = conta
+                                contaExpandida = false
+                            },
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ExposedDropdownMenuBox(
+                expanded = tipoExpandido,
+                onExpandedChange = { tipoExpandido = !tipoExpandido && !isLoading },
+            ) {
+                OutlinedTextField(
+                    value = tipoSelecionado.name,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Tipo") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = tipoExpandido) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    enabled = !isLoading,
+                )
+                ExposedDropdownMenu(
+                    expanded = tipoExpandido,
+                    onDismissRequest = { tipoExpandido = false },
+                ) {
+                    Tipo.entries.forEach { tipo ->
+                        DropdownMenuItem(
+                            text = { Text(tipo.name) },
+                            onClick = {
+                                tipoSelecionado = tipo
+                                tipoExpandido = false
+                            },
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ExposedDropdownMenuBox(
+                expanded = statusExpandido,
+                onExpandedChange = { statusExpandido = !statusExpandido && !isLoading },
+            ) {
+                OutlinedTextField(
+                    value = statusSelecionado.name,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Status") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = statusExpandido) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    enabled = !isLoading,
+                )
+                ExposedDropdownMenu(
+                    expanded = statusExpandido,
+                    onDismissRequest = { statusExpandido = false },
+                ) {
+                    Status.entries.forEach { status ->
+                        DropdownMenuItem(
+                            text = { Text(status.name) },
+                            onClick = {
+                                statusSelecionado = status
+                                statusExpandido = false
+                            },
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = descricao,
+                onValueChange = { descricao = it },
+                label = { Text("Descrição") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isLoading,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = valorText,
+                onValueChange = { valorText = it },
+                label = { Text("Valor (em centavos)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isLoading,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = dataText,
+                onValueChange = { dataText = it },
+                label = { Text("Data (dd/MM/yyyy)") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isLoading,
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = {
+                    val valor = valorText.toLongOrNull() ?: 0L
+                    val data = try {
+                        LocalDate.parse(dataText, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                    } catch (e: Exception) {
+                        LocalDate.now()
+                    }
+
+                    if (tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank()) {
+                        onSalvar(tag, contaSelecionada!!, tipoSelecionado, statusSelecionado, descricao, valor, data)
+                        tag = ""
+                        contaSelecionada = null
+                        descricao = ""
+                        valorText = ""
+                        dataText = ""
+                    }
+                },
+                modifier = Modifier.align(Alignment.End),
+                enabled = tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank() && !isLoading,
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    Text("Salvar")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ListaMovimentacoes(movimentacoes: List<Movimentacao>) {
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(movimentacoes) { movimentacao ->
+            MovimentacaoItem(movimentacao = movimentacao)
+        }
+    }
+}
+
+@Composable
+fun MovimentacaoItem(movimentacao: Movimentacao) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = movimentacao.descricao,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = "Tag: ${movimentacao.tag}",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        text = "Conta: ${movimentacao.conta.nome}",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        text = "Data: ${movimentacao.data.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "R$ ${movimentacao.valor / 100.0}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color =
+                            if (movimentacao.tipo == Tipo.ENTRADA) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                    )
+                    Text(
+                        text = movimentacao.tipo.name,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        text = movimentacao.status.name,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
+    }
+}
