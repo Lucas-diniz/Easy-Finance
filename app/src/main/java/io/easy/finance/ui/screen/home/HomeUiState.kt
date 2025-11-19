@@ -9,6 +9,7 @@ data class HomeUiState(
     val saldosCalculados: Map<String, Long> = emptyMap(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val previsoesMensais: List<MovimentacaoMensal> = emptyList(),
 )
 
 data class MovimentacaoMensal(

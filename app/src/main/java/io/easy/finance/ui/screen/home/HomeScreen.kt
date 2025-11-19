@@ -66,6 +66,10 @@ fun HomeScreen(
         derivedStateOf { viewModel.calcularMovimentacoesMensais() }
     }
 
+    val previsoesMensais by remember {
+        derivedStateOf { viewModel.calcularPrevisaoMensal() }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
@@ -86,12 +90,6 @@ fun HomeScreen(
                     .padding(paddingValues)
                     .padding(16.dp),
         ) {
-            Text(
-                text = "Resumo Financeiro",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(bottom = 16.dp),
-            )
-
             if (uiState.isLoading) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -100,12 +98,6 @@ fun HomeScreen(
                     CircularProgressIndicator()
                 }
             } else {
-                // Carousel de Contas
-                Text(
-                    text = "Contas",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
 
                 if (uiState.contas.isEmpty()) {
                     Card(
@@ -164,6 +156,41 @@ fun HomeScreen(
                 } else {
                     CarouselMovimentacoesMensais(
                         movimentacoesMensais = movimentacoesMensais,
+                        onClickCard = onNavigateToDetalheMes,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Carousel de Previsão Mensal
+                Text(
+                    text = "Previsão Mensal",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+
+                if (previsoesMensais.isEmpty()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "Nenhuma movimentação cadastrada",
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                } else {
+                    CarouselPrevisaoMensal(
+                        previsoesMensais = previsoesMensais,
                         onClickCard = onNavigateToDetalheMes,
                     )
                 }
@@ -404,6 +431,180 @@ fun MovimentacaoMensalCard(
             ) {
                 Text(
                     text = "Diferença",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text(
+                    text = "R$ ${String.format("%.2f", movimentacao.diferenca / 100.0)}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color =
+                        if (movimentacao.diferenca >= 0) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun CarouselPrevisaoMensal(
+    previsoesMensais: List<MovimentacaoMensal>,
+    onClickCard: (Int, Int) -> Unit,
+) {
+    val mesAtualIndex =
+        previsoesMensais.indexOfFirst {
+            val mesAtual = YearMonth.now()
+            it.mes == mesAtual.monthValue && it.ano == mesAtual.year
+        }.coerceAtLeast(0)
+
+    val pagerState =
+        rememberPagerState(
+            initialPage = mesAtualIndex,
+            pageCount = { previsoesMensais.size },
+        )
+
+    Column {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth(),
+        ) { page ->
+            PrevisaoMensalCard(
+                movimentacao = previsoesMensais[page],
+                onClick = { onClickCard(previsoesMensais[page].mes, previsoesMensais[page].ano) },
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Indicadores de página
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            repeat(previsoesMensais.size) { index ->
+                val color =
+                    if (pagerState.currentPage == index) {
+                        MaterialTheme.colorScheme.secondary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    }
+                Box(
+                    modifier =
+                        Modifier
+                            .padding(4.dp)
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(color),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun PrevisaoMensalCard(
+    movimentacao: MovimentacaoMensal,
+    onClick: () -> Unit = {},
+) {
+    val mesNome =
+        Month.of(movimentacao.mes)
+            .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
+            .replaceFirstChar { it.uppercase() }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            ),
+        onClick = onClick,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+        ) {
+            Text(
+                text = "$mesNome ${movimentacao.ano}",
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Incluindo pendentes",
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Entrada
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Entradas Totais",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = "R$ ${String.format("%.2f", movimentacao.totalEntrada / 100.0)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Saída
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Saídas Totais",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = "R$ ${String.format("%.2f", movimentacao.totalSaida / 100.0)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Divisor
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.2f)),
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Diferença
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Previsão",
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
