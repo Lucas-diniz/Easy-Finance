@@ -365,7 +365,7 @@ fun MovimentacaoItem(movimentacao: Movimentacao) {
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "R$ ${movimentacao.valor / 100.0}",
+                        text = String.format("R$ %.2f", movimentacao.valor / 100.0),
                         style = MaterialTheme.typography.titleMedium,
                         color =
                             if (movimentacao.tipo == Tipo.ENTRADA) {

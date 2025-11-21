@@ -290,7 +290,7 @@ fun ListaMovimentacoesPorTipo(
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        text = "R$ ${String.format("%.2f", total / 100.0)}",
+                        text = String.format("R$ %.2f", total / 100.0),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
@@ -432,7 +432,7 @@ fun MovimentacaoItemSimples(
                 )
             }
             Text(
-                text = "R$ ${String.format("%.2f", movimentacao.valor / 100.0)}",
+                text = String.format("R$ %.2f", movimentacao.valor / 100.0),
                 style = MaterialTheme.typography.titleMedium,
                 color =
                     if (movimentacao.tipo == Tipo.ENTRADA) {
@@ -958,7 +958,7 @@ fun DialogConfirmarDeletar(
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Text(
-                            text = "Valor: R$ ${String.format("%.2f", movimentacao.valor / 100.0)}",
+                            text = String.format("Valor: R$ %.2f", movimentacao.valor / 100.0),
                             style = MaterialTheme.typography.bodyMedium,
                             color =
                                 if (movimentacao.tipo == Tipo.ENTRADA) {

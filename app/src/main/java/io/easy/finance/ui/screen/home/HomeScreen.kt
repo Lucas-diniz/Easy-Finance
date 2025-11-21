@@ -267,7 +267,7 @@ fun ContaCard(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "R$ ${String.format("%.2f", saldoCalculado / 100.0)}",
+                text = String.format("R$ %.2f", saldoCalculado / 100.0),
                 style = MaterialTheme.typography.displaySmall,
                 color =
                     if (saldoCalculado >= 0) {
@@ -385,7 +385,7 @@ fun MovimentacaoMensalCard(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "R$ ${String.format("%.2f", movimentacao.totalEntrada / 100.0)}",
+                    text = String.format("R$ %.2f", movimentacao.totalEntrada / 100.0),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -404,7 +404,7 @@ fun MovimentacaoMensalCard(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "R$ ${String.format("%.2f", movimentacao.totalSaida / 100.0)}",
+                    text = String.format("R$ %.2f", movimentacao.totalSaida / 100.0),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -434,7 +434,7 @@ fun MovimentacaoMensalCard(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    text = "R$ ${String.format("%.2f", movimentacao.diferenca / 100.0)}",
+                    text = String.format("R$ %.2f", movimentacao.diferenca / 100.0),
                     style = MaterialTheme.typography.titleLarge,
                     color =
                         if (movimentacao.diferenca >= 0) {
@@ -559,7 +559,7 @@ fun PrevisaoMensalCard(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "R$ ${String.format("%.2f", movimentacao.totalEntrada / 100.0)}",
+                    text = String.format("R$ %.2f", movimentacao.totalEntrada / 100.0),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -578,7 +578,7 @@ fun PrevisaoMensalCard(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "R$ ${String.format("%.2f", movimentacao.totalSaida / 100.0)}",
+                    text = String.format("R$ %.2f", movimentacao.totalSaida / 100.0),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -608,7 +608,7 @@ fun PrevisaoMensalCard(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    text = "R$ ${String.format("%.2f", movimentacao.diferenca / 100.0)}",
+                    text = String.format("R$ %.2f", movimentacao.diferenca / 100.0),
                     style = MaterialTheme.typography.titleLarge,
                     color =
                         if (movimentacao.diferenca >= 0) {
