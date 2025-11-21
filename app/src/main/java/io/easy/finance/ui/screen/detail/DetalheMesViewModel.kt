@@ -11,8 +11,10 @@ import io.easy.finance.domain.entity.Tipo
 import io.easy.finance.domain.usecase.AtualizarMovimentacao
 import io.easy.finance.domain.usecase.CadastrarMovimentacao
 import io.easy.finance.domain.usecase.DeletarMovimentacao
+import io.easy.finance.domain.usecase.FiltrarMovimentacoesPorMesUseCase
 import io.easy.finance.domain.usecase.ObterContas
 import io.easy.finance.domain.usecase.ObterMovimentacoes
+import io.easy.finance.domain.usecase.SepararMovimentacoesPorTipoUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,6 +36,8 @@ class DetalheMesViewModel
         private val cadastrarMovimentacao: CadastrarMovimentacao,
         private val atualizarMovimentacao: AtualizarMovimentacao,
         private val deletarMovimentacao: DeletarMovimentacao,
+        private val filtrarMovimentacoesPorMesUseCase: FiltrarMovimentacoesPorMesUseCase,
+        private val separarMovimentacoesPorTipoUseCase: SepararMovimentacoesPorTipoUseCase,
     ) : ViewModel() {
         private val mes: Int = checkNotNull(savedStateHandle["mes"])
         private val ano: Int = checkNotNull(savedStateHandle["ano"])
@@ -70,18 +74,13 @@ class DetalheMesViewModel
                         }
                     }
                     .collect { (movimentacoes, contas) ->
-                        val movimentacoesDoMes =
-                            movimentacoes.filter {
-                                it.data.monthValue == mes && it.data.year == ano
-                            }
-
-                        val entradas = movimentacoesDoMes.filter { it.tipo == Tipo.ENTRADA }
-                        val saidas = movimentacoesDoMes.filter { it.tipo == Tipo.SAIDA }
+                        val movimentacoesDoMes = filtrarMovimentacoesPorMesUseCase(movimentacoes, mes, ano)
+                        val movimentacoesSeparadas = separarMovimentacoesPorTipoUseCase(movimentacoesDoMes)
 
                         _uiState.update {
                             it.copy(
-                                movimentacoesEntrada = entradas,
-                                movimentacaosSaida = saidas,
+                                movimentacoesEntrada = movimentacoesSeparadas.first,
+                                movimentacaosSaida = movimentacoesSeparadas.second,
                                 contas = contas,
                                 isLoading = false,
                                 errorMessage = null,

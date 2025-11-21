@@ -21,13 +21,11 @@ class CalcularSaldoConta
                 val conta = contas.find { it.id == contaId }
                 val saldoInicial = conta?.saldo ?: 0L
 
-                val entradas =
-                    movimentacoes
+                val entradas = movimentacoes
                         .filter { it.tipo == Tipo.ENTRADA }
                         .sumOf { it.valor }
 
-                val saidas =
-                    movimentacoes
+                val saidas = movimentacoes
                         .filter { it.tipo == Tipo.SAIDA }
                         .sumOf { it.valor }
 

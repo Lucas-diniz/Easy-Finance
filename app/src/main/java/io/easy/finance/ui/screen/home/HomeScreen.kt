@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.easy.finance.domain.entity.Conta
+import io.easy.finance.domain.usecase.MovimentacaoMensal
 import java.time.Month
 import java.time.YearMonth
 import java.time.format.TextStyle
