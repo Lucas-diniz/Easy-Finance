@@ -68,9 +68,10 @@ class HomeViewModel
 
         private fun calcularSaldosDeTodasContas(contaIds: List<String>) {
             viewModelScope.launch {
-                val flows = contaIds.map { contaId ->
-                    calcularSaldoConta(contaId)
-                }
+                val flows =
+                    contaIds.map { contaId ->
+                        calcularSaldoConta(contaId)
+                    }
 
                 combine(flows) { saldos ->
                     contaIds.zip(saldos).toMap()

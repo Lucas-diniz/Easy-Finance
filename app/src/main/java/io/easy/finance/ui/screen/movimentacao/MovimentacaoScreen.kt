@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -75,8 +79,8 @@ fun MovimentacaoScreen(viewModel: MovimentacaoViewModel = hiltViewModel()) {
 
             FormularioMovimentacao(
                 contas = uiState.contas,
-                onSalvar = { tag, conta, tipo, status, descricao, valor, data ->
-                    viewModel.salvarMovimentacao(tag, conta, tipo, status, descricao, valor, data)
+                onSalvar = { tag, conta, tipo, status, descricao, valor, data, recorrente, dataFim ->
+                    viewModel.salvarMovimentacao(tag, conta, tipo, status, descricao, valor, data, recorrente, dataFim)
                 },
                 isLoading = uiState.isLoading,
             )
@@ -110,7 +114,7 @@ fun MovimentacaoScreen(viewModel: MovimentacaoViewModel = hiltViewModel()) {
 @Composable
 fun FormularioMovimentacao(
     contas: List<Conta>,
-    onSalvar: (String, Conta, Tipo, Status, String, Long, LocalDate) -> Unit,
+    onSalvar: (String, Conta, Tipo, Status, String, Long, LocalDate, Boolean, LocalDate?) -> Unit,
     isLoading: Boolean,
 ) {
     var tag by rememberSaveable { mutableStateOf("") }
@@ -119,11 +123,17 @@ fun FormularioMovimentacao(
     var statusSelecionado by remember { mutableStateOf(Status.PENDENTE) }
     var descricao by rememberSaveable { mutableStateOf("") }
     var valorText by rememberSaveable { mutableStateOf("") }
-    var dataText by rememberSaveable { mutableStateOf("") }
+    var dataText by rememberSaveable {
+        mutableStateOf(LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+    }
+    var recorrente by rememberSaveable { mutableStateOf(false) }
+    var dataFimText by rememberSaveable { mutableStateOf("") }
 
     var contaExpandida by remember { mutableStateOf(false) }
     var tipoExpandido by remember { mutableStateOf(false) }
     var statusExpandido by remember { mutableStateOf(false) }
+
+    val scrollState = rememberScrollState()
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -133,6 +143,7 @@ fun FormularioMovimentacao(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .verticalScroll(scrollState)
                     .padding(16.dp),
         ) {
             Text(
@@ -285,6 +296,60 @@ fun FormularioMovimentacao(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    ),
+            ) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = recorrente,
+                        onCheckedChange = {
+                            recorrente = it
+                            if (!it) {
+                                dataFimText = ""
+                            }
+                        },
+                        enabled = !isLoading,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text(
+                            text = "Movimentação Recorrente",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = "Repetir mensalmente",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
+                        )
+                    }
+                }
+            }
+
+            if (recorrente) {
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = dataFimText,
+                    onValueChange = { dataFimText = it },
+                    label = { Text("Data Fim (opcional - dd/MM/yyyy)") },
+                    placeholder = { Text("Deixe em branco para indefinido") },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isLoading,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             Button(
                 onClick = {
                     val valor = valorText.toLongOrNull() ?: 0L
@@ -295,13 +360,26 @@ fun FormularioMovimentacao(
                             LocalDate.now()
                         }
 
+                    val dataFim =
+                        if (recorrente && dataFimText.isNotBlank()) {
+                            try {
+                                LocalDate.parse(dataFimText, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                            } catch (e: Exception) {
+                                null
+                            }
+                        } else {
+                            null
+                        }
+
                     if (tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank()) {
-                        onSalvar(tag, contaSelecionada!!, tipoSelecionado, statusSelecionado, descricao, valor, data)
+                        onSalvar(tag, contaSelecionada!!, tipoSelecionado, statusSelecionado, descricao, valor, data, recorrente, dataFim)
                         tag = ""
                         contaSelecionada = contas.firstOrNull()
                         descricao = ""
                         valorText = ""
                         dataText = ""
+                        recorrente = false
+                        dataFimText = ""
                     }
                 },
                 modifier = Modifier.align(Alignment.End),
@@ -362,6 +440,13 @@ fun MovimentacaoItem(movimentacao: Movimentacao) {
                         text = "Data: ${movimentacao.data.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}",
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    if (movimentacao.recorrente) {
+                        Text(
+                            text = "🔁 Recorrente",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(

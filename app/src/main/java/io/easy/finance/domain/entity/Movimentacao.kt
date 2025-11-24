@@ -11,4 +11,6 @@ data class Movimentacao(
     val descricao: String,
     val valor: Long,
     val data: LocalDate,
+    val recorrente: Boolean = false,
+    val dataFim: LocalDate? = null,
 )

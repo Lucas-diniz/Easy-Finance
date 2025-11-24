@@ -6,12 +6,14 @@ import androidx.room.TypeConverters
 import io.easy.finance.data.local.converters.DateConverter
 import io.easy.finance.data.local.dao.ContaDao
 import io.easy.finance.data.local.dao.MovimentacaoDao
+import io.easy.finance.data.local.dao.StatusOverrideDao
 import io.easy.finance.data.local.entity.ContaEntity
 import io.easy.finance.data.local.entity.MovimentacaoEntity
+import io.easy.finance.data.local.entity.StatusOverrideEntity
 
 @Database(
-    entities = [ContaEntity::class, MovimentacaoEntity::class],
-    version = 2,
+    entities = [ContaEntity::class, MovimentacaoEntity::class, StatusOverrideEntity::class],
+    version = 4,
     exportSchema = false,
 )
 @TypeConverters(DateConverter::class)
@@ -19,4 +21,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun contaDao(): ContaDao
 
     abstract fun movimentacaoDao(): MovimentacaoDao
+
+    abstract fun statusOverrideDao(): StatusOverrideDao
 }

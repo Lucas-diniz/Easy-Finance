@@ -19,6 +19,8 @@ data class MovimentacaoEntity(
     val descricao: String,
     val valor: Long,
     val data: LocalDate,
+    val recorrente: Boolean = false,
+    val dataFim: LocalDate? = null,
 )
 
 fun MovimentacaoEntity.toDomain(conta: Conta): Movimentacao {
@@ -31,6 +33,8 @@ fun MovimentacaoEntity.toDomain(conta: Conta): Movimentacao {
         descricao = descricao,
         valor = valor,
         data = data,
+        recorrente = recorrente,
+        dataFim = dataFim,
     )
 }
 
@@ -44,5 +48,7 @@ fun Movimentacao.toEntity(): MovimentacaoEntity {
         descricao = descricao,
         valor = valor,
         data = data,
+        recorrente = recorrente,
+        dataFim = dataFim,
     )
 }

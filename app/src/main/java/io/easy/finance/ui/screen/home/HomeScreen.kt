@@ -99,7 +99,6 @@ fun HomeScreen(
                     CircularProgressIndicator()
                 }
             } else {
-
                 if (uiState.contas.isEmpty()) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),

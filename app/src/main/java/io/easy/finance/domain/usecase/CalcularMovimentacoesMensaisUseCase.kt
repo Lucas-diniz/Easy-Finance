@@ -14,69 +14,83 @@ data class MovimentacaoMensal(
     val diferenca: Long,
 )
 
-class CalcularMovimentacoesMensaisUseCase @Inject constructor() {
-    operator fun invoke(movimentacoes: List<Movimentacao>): List<MovimentacaoMensal> {
-        if (movimentacoes.isEmpty()) {
+class CalcularMovimentacoesMensaisUseCase
+    @Inject
+    constructor(
+        private val expandirRecorrentes: ExpandirMovimentacoesRecorrentesUseCase,
+    ) {
+        operator fun invoke(movimentacoes: List<Movimentacao>): List<MovimentacaoMensal> {
             val mesAtual = YearMonth.now()
-            return listOf(
+
+            if (movimentacoes.isEmpty()) {
+                return listOf(
+                    MovimentacaoMensal(
+                        mes = mesAtual.monthValue,
+                        ano = mesAtual.year,
+                        totalEntrada = 0L,
+                        totalSaida = 0L,
+                        diferenca = 0L,
+                    ),
+                )
+            }
+
+            // Calcular range de meses antes de expandir
+            val agrupadas =
+                movimentacoes.groupBy {
+                    YearMonth.of(it.data.year, it.data.month)
+                }
+
+            val mesesComDados = agrupadas.keys.toList().sorted()
+
+            val primeiraMes = mesesComDados.firstOrNull() ?: mesAtual
+            val ultimaMes = mesesComDados.lastOrNull() ?: mesAtual
+
+            val inicio = if (primeiraMes < mesAtual.minusMonths(3)) mesAtual.minusMonths(3) else primeiraMes
+            val fim =
+                if (ultimaMes > mesAtual.plusMonths(3)) {
+                    mesAtual.plusMonths(3)
+                } else {
+                    ultimaMes.coerceAtLeast(mesAtual)
+                }
+
+            // EXPANDIR MOVIMENTAÇÕES RECORRENTES
+            val movimentacoesExpandidas = expandirRecorrentes(movimentacoes, inicio, fim)
+
+            // Reagrupar com as movimentações expandidas
+            val agrupadasExpandidas =
+                movimentacoesExpandidas.groupBy {
+                    YearMonth.of(it.data.year, it.data.month)
+                }
+
+            val todosMeses = mutableListOf<YearMonth>()
+            var mesCorrente = inicio
+            while (mesCorrente <= fim) {
+                todosMeses.add(mesCorrente)
+                mesCorrente = mesCorrente.plusMonths(1)
+            }
+
+            return todosMeses.map { yearMonth ->
+                val movimentacoesDoMes = agrupadasExpandidas[yearMonth] ?: emptyList()
+
+                val totalEntrada =
+                    movimentacoesDoMes
+                        .filter { it.tipo == Tipo.ENTRADA }
+                        .filter { it.status == Status.PAGO }
+                        .sumOf { it.valor }
+
+                val totalSaida =
+                    movimentacoesDoMes
+                        .filter { it.tipo == Tipo.SAIDA }
+                        .filter { it.status == Status.PAGO }
+                        .sumOf { it.valor }
+
                 MovimentacaoMensal(
-                    mes = mesAtual.monthValue,
-                    ano = mesAtual.year,
-                    totalEntrada = 0L,
-                    totalSaida = 0L,
-                    diferenca = 0L,
-                ),
-            )
-        }
-
-        val agrupadas =
-            movimentacoes.groupBy {
-                YearMonth.of(it.data.year, it.data.month)
+                    mes = yearMonth.monthValue,
+                    ano = yearMonth.year,
+                    totalEntrada = totalEntrada,
+                    totalSaida = totalSaida,
+                    diferenca = totalEntrada - totalSaida,
+                )
             }
-
-        val mesAtual = YearMonth.now()
-        val mesesComDados = agrupadas.keys.toList().sorted()
-
-        val primeiraMes = mesesComDados.firstOrNull() ?: mesAtual
-        val ultimaMes = mesesComDados.lastOrNull() ?: mesAtual
-
-        val inicio = if (primeiraMes < mesAtual.minusMonths(3)) mesAtual.minusMonths(3) else primeiraMes
-        val fim =
-            if (ultimaMes > mesAtual.plusMonths(3)) {
-                mesAtual.plusMonths(3)
-            } else {
-                ultimaMes.coerceAtLeast(mesAtual)
-            }
-
-        val todosMeses = mutableListOf<YearMonth>()
-        var mesCorrente = inicio
-        while (mesCorrente <= fim) {
-            todosMeses.add(mesCorrente)
-            mesCorrente = mesCorrente.plusMonths(1)
-        }
-
-        return todosMeses.map { yearMonth ->
-            val movimentacoesDoMes = agrupadas[yearMonth] ?: emptyList()
-
-            val totalEntrada =
-                movimentacoesDoMes
-                    .filter { it.tipo == Tipo.ENTRADA }
-                    .filter { it.status == Status.PAGO }
-                    .sumOf { it.valor }
-
-            val totalSaida =
-                movimentacoesDoMes
-                    .filter { it.tipo == Tipo.SAIDA }
-                    .filter { it.status == Status.PAGO }
-                    .sumOf { it.valor }
-
-            MovimentacaoMensal(
-                mes = yearMonth.monthValue,
-                ano = yearMonth.year,
-                totalEntrada = totalEntrada,
-                totalSaida = totalSaida,
-                diferenca = totalEntrada - totalSaida,
-            )
         }
     }
-}

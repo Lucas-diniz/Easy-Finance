@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.easy.finance.domain.entity.Conta
-import io.easy.finance.domain.usecase.CalcularSaldoConta
 import io.easy.finance.domain.usecase.CadastrarConta
+import io.easy.finance.domain.usecase.CalcularSaldoConta
 import io.easy.finance.domain.usecase.ObterContas
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,9 +61,10 @@ class ContaViewModel
 
         private fun calcularSaldosDeTodasContas(contaIds: List<String>) {
             viewModelScope.launch {
-                val flows = contaIds.map { contaId ->
-                    calcularSaldoConta(contaId)
-                }
+                val flows =
+                    contaIds.map { contaId ->
+                        calcularSaldoConta(contaId)
+                    }
 
                 combine(flows) { saldos ->
                     contaIds.zip(saldos).toMap()

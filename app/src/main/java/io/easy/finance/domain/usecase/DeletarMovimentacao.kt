@@ -3,7 +3,6 @@ package io.easy.finance.domain.usecase
 import io.easy.finance.domain.repository.MovimentacaoRepository
 import javax.inject.Inject
 
-
 class DeletarMovimentacao
     @Inject
     constructor(

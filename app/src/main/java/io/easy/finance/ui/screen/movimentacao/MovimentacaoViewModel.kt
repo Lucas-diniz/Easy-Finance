@@ -87,6 +87,8 @@ class MovimentacaoViewModel
             descricao: String,
             valor: Long,
             data: LocalDate,
+            recorrente: Boolean,
+            dataFim: LocalDate?,
         ) {
             viewModelScope.launch {
                 try {
@@ -102,6 +104,8 @@ class MovimentacaoViewModel
                             descricao = descricao,
                             valor = valor,
                             data = data,
+                            recorrente = recorrente,
+                            dataFim = dataFim,
                         )
 
                     cadastrarMovimentacao(novaMovimentacao)

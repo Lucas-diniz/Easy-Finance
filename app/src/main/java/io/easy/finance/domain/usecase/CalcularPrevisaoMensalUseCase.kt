@@ -7,10 +7,13 @@ import javax.inject.Inject
 
 class CalcularPrevisaoMensalUseCase
     @Inject
-    constructor() {
+    constructor(
+        private val expandirRecorrentes: ExpandirMovimentacoesRecorrentesUseCase,
+    ) {
         operator fun invoke(movimentacoes: List<Movimentacao>): List<MovimentacaoMensal> {
+            val mesAtual = YearMonth.now()
+
             if (movimentacoes.isEmpty()) {
-                val mesAtual = YearMonth.now()
                 return listOf(
                     MovimentacaoMensal(
                         mes = mesAtual.monthValue,
@@ -22,12 +25,12 @@ class CalcularPrevisaoMensalUseCase
                 )
             }
 
+            // Calcular range de meses antes de expandir
             val agrupadas =
                 movimentacoes.groupBy {
                     YearMonth.of(it.data.year, it.data.month)
                 }
 
-            val mesAtual = YearMonth.now()
             val mesesComDados = agrupadas.keys.toList().sorted()
 
             val primeiraMes = mesesComDados.firstOrNull() ?: mesAtual
@@ -41,6 +44,15 @@ class CalcularPrevisaoMensalUseCase
                     ultimaMes.coerceAtLeast(mesAtual)
                 }
 
+            // EXPANDIR MOVIMENTAÇÕES RECORRENTES
+            val movimentacoesExpandidas = expandirRecorrentes(movimentacoes, inicio, fim)
+
+            // Reagrupar com as movimentações expandidas
+            val agrupadasExpandidas =
+                movimentacoesExpandidas.groupBy {
+                    YearMonth.of(it.data.year, it.data.month)
+                }
+
             val todosMeses = mutableListOf<YearMonth>()
             var mesCorrente = inicio
             while (mesCorrente <= fim) {
@@ -49,7 +61,7 @@ class CalcularPrevisaoMensalUseCase
             }
 
             return todosMeses.map { yearMonth ->
-                val movimentacoesDoMes = agrupadas[yearMonth] ?: emptyList()
+                val movimentacoesDoMes = agrupadasExpandidas[yearMonth] ?: emptyList()
 
                 // DIFERENÇA: Não filtra por status - inclui TODAS as movimentações (PAGO + PENDENTE)
                 val totalEntrada =
