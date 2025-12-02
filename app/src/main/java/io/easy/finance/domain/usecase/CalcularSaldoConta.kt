@@ -1,6 +1,5 @@
 package io.easy.finance.domain.usecase
 
-import io.easy.finance.domain.entity.Tipo
 import io.easy.finance.domain.repository.ContaRepository
 import io.easy.finance.domain.repository.MovimentacaoRepository
 import kotlinx.coroutines.flow.Flow
@@ -18,19 +17,6 @@ class CalcularSaldoConta
                 contaRepository.obterTodasContas(),
                 movimentacaoRepository.getMovimentacoesPagasByConta(contaId),
             ) { contas, movimentacoes ->
-                val conta = contas.find { it.id == contaId }
-                val saldoInicial = conta?.saldo ?: 0L
-
-                val entradas =
-                    movimentacoes
-                        .filter { it.tipo == Tipo.ENTRADA }
-                        .sumOf { it.valor }
-
-                val saidas =
-                    movimentacoes
-                        .filter { it.tipo == Tipo.SAIDA }
-                        .sumOf { it.valor }
-
-                saldoInicial + entradas - saidas
+                contas.find { it.id == contaId }?.calcularSaldoComMovimentacoes(movimentacoes) ?: 0L
             }
     }

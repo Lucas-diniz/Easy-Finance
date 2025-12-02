@@ -1,18 +1,9 @@
 package io.easy.finance.domain.usecase
 
 import io.easy.finance.domain.entity.Movimentacao
-import io.easy.finance.domain.entity.Status
-import io.easy.finance.domain.entity.Tipo
+import io.easy.finance.domain.entity.MovimentacaoMensal
 import java.time.YearMonth
 import javax.inject.Inject
-
-data class MovimentacaoMensal(
-    val mes: Int,
-    val ano: Int,
-    val totalEntrada: Long,
-    val totalSaida: Long,
-    val diferenca: Long,
-)
 
 class CalcularMovimentacoesMensaisUseCase
     @Inject
@@ -23,24 +14,11 @@ class CalcularMovimentacoesMensaisUseCase
             val mesAtual = YearMonth.now()
 
             if (movimentacoes.isEmpty()) {
-                return listOf(
-                    MovimentacaoMensal(
-                        mes = mesAtual.monthValue,
-                        ano = mesAtual.year,
-                        totalEntrada = 0L,
-                        totalSaida = 0L,
-                        diferenca = 0L,
-                    ),
-                )
+                return listOf(MovimentacaoMensal.calcularDe(emptyList(), mesAtual, incluirPendentes = false))
             }
 
-            // Calcular range de meses antes de expandir
-            val agrupadas =
-                movimentacoes.groupBy {
-                    YearMonth.of(it.data.year, it.data.month)
-                }
-
-            val mesesComDados = agrupadas.keys.toList().sorted()
+            val agrupadas = movimentacoes.groupBy { it.mesAno }
+            val mesesComDados = agrupadas.keys.sorted()
 
             val primeiraMes = mesesComDados.firstOrNull() ?: mesAtual
             val ultimaMes = mesesComDados.lastOrNull() ?: mesAtual
@@ -48,49 +26,22 @@ class CalcularMovimentacoesMensaisUseCase
             val inicio = if (primeiraMes < mesAtual.minusMonths(3)) mesAtual.minusMonths(3) else primeiraMes
             val fim =
                 if (ultimaMes > mesAtual.plusMonths(3)) {
-                    mesAtual.plusMonths(3)
+                    mesAtual.plusMonths(
+                        3,
+                    )
                 } else {
                     ultimaMes.coerceAtLeast(mesAtual)
                 }
 
-            // EXPANDIR MOVIMENTAÇÕES RECORRENTES
             val movimentacoesExpandidas = expandirRecorrentes(movimentacoes, inicio, fim)
+            val agrupadasExpandidas = movimentacoesExpandidas.groupBy { it.mesAno }
 
-            // Reagrupar com as movimentações expandidas
-            val agrupadasExpandidas =
-                movimentacoesExpandidas.groupBy {
-                    YearMonth.of(it.data.year, it.data.month)
+            return generateSequence(inicio) { it.plusMonths(1) }
+                .takeWhile { it <= fim }
+                .map { yearMonth ->
+                    val movimentacoesDoMes = agrupadasExpandidas[yearMonth] ?: emptyList()
+                    MovimentacaoMensal.calcularDe(movimentacoesDoMes, yearMonth, incluirPendentes = false)
                 }
-
-            val todosMeses = mutableListOf<YearMonth>()
-            var mesCorrente = inicio
-            while (mesCorrente <= fim) {
-                todosMeses.add(mesCorrente)
-                mesCorrente = mesCorrente.plusMonths(1)
-            }
-
-            return todosMeses.map { yearMonth ->
-                val movimentacoesDoMes = agrupadasExpandidas[yearMonth] ?: emptyList()
-
-                val totalEntrada =
-                    movimentacoesDoMes
-                        .filter { it.tipo == Tipo.ENTRADA }
-                        .filter { it.status == Status.PAGO }
-                        .sumOf { it.valor }
-
-                val totalSaida =
-                    movimentacoesDoMes
-                        .filter { it.tipo == Tipo.SAIDA }
-                        .filter { it.status == Status.PAGO }
-                        .sumOf { it.valor }
-
-                MovimentacaoMensal(
-                    mes = yearMonth.monthValue,
-                    ano = yearMonth.year,
-                    totalEntrada = totalEntrada,
-                    totalSaida = totalSaida,
-                    diferenca = totalEntrada - totalSaida,
-                )
-            }
+                .toList()
         }
     }

@@ -2,7 +2,7 @@ package io.easy.finance.ui.screen.home
 
 import io.easy.finance.domain.entity.Conta
 import io.easy.finance.domain.entity.Movimentacao
-import io.easy.finance.domain.usecase.MovimentacaoMensal
+import io.easy.finance.domain.entity.MovimentacaoMensal
 
 data class HomeUiState(
     val contas: List<Conta> = emptyList(),

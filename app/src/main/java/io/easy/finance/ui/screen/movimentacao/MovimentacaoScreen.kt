@@ -372,7 +372,17 @@ fun FormularioMovimentacao(
                         }
 
                     if (tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank()) {
-                        onSalvar(tag, contaSelecionada!!, tipoSelecionado, statusSelecionado, descricao, valor, data, recorrente, dataFim)
+                        onSalvar(
+                            tag,
+                            contaSelecionada!!,
+                            tipoSelecionado,
+                            statusSelecionado,
+                            descricao,
+                            valor,
+                            data,
+                            recorrente,
+                            dataFim,
+                        )
                         tag = ""
                         contaSelecionada = contas.firstOrNull()
                         descricao = ""
@@ -383,7 +393,8 @@ fun FormularioMovimentacao(
                     }
                 },
                 modifier = Modifier.align(Alignment.End),
-                enabled = tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank() && !isLoading && contas.isNotEmpty(),
+                enabled = tag.isNotBlank() && contaSelecionada != null &&
+                    descricao.isNotBlank() && !isLoading && contas.isNotEmpty(),
             ) {
                 if (isLoading) {
                     CircularProgressIndicator()

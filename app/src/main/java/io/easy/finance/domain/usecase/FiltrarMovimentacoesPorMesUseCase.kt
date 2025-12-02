@@ -14,12 +14,8 @@ class FiltrarMovimentacoesPorMesUseCase
             mes: Int,
             ano: Int,
         ): List<Movimentacao> {
-            // Expandir movimentações recorrentes para o mês solicitado
             val mesAlvo = YearMonth.of(ano, mes)
             val movimentacoesExpandidas = expandirRecorrentes(movimentacoes, mesAlvo, mesAlvo)
-
-            return movimentacoesExpandidas.filter {
-                it.data.monthValue == mes && it.data.year == ano
-            }
+            return movimentacoesExpandidas.filter { it.mesAno == mesAlvo }
         }
     }

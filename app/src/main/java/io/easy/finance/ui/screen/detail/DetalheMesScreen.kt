@@ -665,7 +665,8 @@ fun DialogNovaMovimentacao(
                                 )
                             }
                         },
-                        enabled = tag.isNotBlank() && contaSelecionada != null && descricao.isNotBlank() && !isLoading && contas.isNotEmpty(),
+                        enabled = tag.isNotBlank() && contaSelecionada != null &&
+                            descricao.isNotBlank() && !isLoading && contas.isNotEmpty(),
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp))

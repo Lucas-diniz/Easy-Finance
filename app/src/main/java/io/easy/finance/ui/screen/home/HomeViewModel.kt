@@ -3,10 +3,10 @@ package io.easy.finance.ui.screen.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.easy.finance.domain.entity.MovimentacaoMensal
 import io.easy.finance.domain.usecase.CalcularMovimentacoesMensaisUseCase
 import io.easy.finance.domain.usecase.CalcularPrevisaoMensalUseCase
 import io.easy.finance.domain.usecase.CalcularSaldoConta
-import io.easy.finance.domain.usecase.MovimentacaoMensal
 import io.easy.finance.domain.usecase.ObterContas
 import io.easy.finance.domain.usecase.ObterMovimentacoes
 import kotlinx.coroutines.flow.MutableStateFlow
