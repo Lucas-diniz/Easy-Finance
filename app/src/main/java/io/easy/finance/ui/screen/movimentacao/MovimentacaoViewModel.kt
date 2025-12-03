@@ -7,9 +7,9 @@ import io.easy.finance.domain.entity.Conta
 import io.easy.finance.domain.entity.Movimentacao
 import io.easy.finance.domain.entity.Status
 import io.easy.finance.domain.entity.Tipo
-import io.easy.finance.domain.usecase.CadastrarMovimentacao
-import io.easy.finance.domain.usecase.ObterContas
-import io.easy.finance.domain.usecase.ObterMovimentacoes
+import io.easy.finance.domain.usecase.movimentacao.crud.CadastrarMovimentacao
+import io.easy.finance.domain.usecase.conta.ObterContas
+import io.easy.finance.domain.usecase.movimentacao.crud.ObterMovimentacoes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -1,6 +1,7 @@
-package io.easy.finance.domain.usecase
+package io.easy.finance.domain.usecase.movimentacao
 
 import io.easy.finance.domain.entity.Movimentacao
+import io.easy.finance.domain.usecase.movimentacao.recorente.ExpandirMovimentacoesRecorrentesUseCase
 import java.time.YearMonth
 import javax.inject.Inject
 

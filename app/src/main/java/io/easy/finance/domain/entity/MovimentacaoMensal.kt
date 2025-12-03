@@ -11,17 +11,14 @@ data class MovimentacaoMensal(
     val totalEntrada: Long,
     val totalSaida: Long,
 ) {
-    val diferenca: Long
-        get() = totalEntrada - totalSaida
+    val diferenca: Long get() = totalEntrada - totalSaida
 
-    val yearMonth: YearMonth
-        get() = YearMonth.of(ano, mes)
+    val yearMonth: YearMonth get() = YearMonth.of(ano, mes)
 
     fun getNomeCompleto(): String {
-        val mesNome =
-            Month.of(mes)
-                .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
-                .replaceFirstChar { it.uppercase() }
+        val mesNome = Month.of(mes)
+            .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
+            .replaceFirstChar { it.uppercase() }
         return "$mesNome $ano"
     }
 
@@ -29,30 +26,25 @@ data class MovimentacaoMensal(
 
     fun formatarSaida(): String = String.format("R$ %.2f", totalSaida / 100.0)
 
-    fun formatarDiferenca(): String = String.format("R$ %.2f", diferenca / 100.0)
-
     companion object {
         fun calcularDe(
             movimentacoes: List<Movimentacao>,
             yearMonth: YearMonth,
             incluirPendentes: Boolean = false,
         ): MovimentacaoMensal {
-            val movimentacoesDoMes =
-                if (incluirPendentes) {
-                    movimentacoes
-                } else {
-                    movimentacoes.filter { it.isPago() }
-                }
+            val movimentacoesDoMes = if (incluirPendentes) {
+                movimentacoes
+            } else {
+                movimentacoes.filter { it.isPago() }
+            }
 
-            val totalEntrada =
-                movimentacoesDoMes
-                    .filter { it.isEntrada() }
-                    .sumOf { it.valor }
+            val totalEntrada = movimentacoesDoMes
+                .filter { it.isEntrada() }
+                .sumOf { it.valor }
 
-            val totalSaida =
-                movimentacoesDoMes
-                    .filter { it.isSaida() }
-                    .sumOf { it.valor }
+            val totalSaida = movimentacoesDoMes
+                .filter { it.isSaida() }
+                .sumOf { it.valor }
 
             return MovimentacaoMensal(
                 mes = yearMonth.monthValue,

@@ -1,4 +1,4 @@
-package io.easy.finance.domain.usecase
+package io.easy.finance.domain.usecase.conta
 
 import io.easy.finance.domain.repository.ContaRepository
 import io.easy.finance.domain.repository.MovimentacaoRepository

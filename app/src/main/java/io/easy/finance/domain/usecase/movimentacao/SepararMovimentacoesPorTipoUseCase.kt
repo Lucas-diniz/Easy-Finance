@@ -1,4 +1,4 @@
-package io.easy.finance.domain.usecase
+package io.easy.finance.domain.usecase.movimentacao
 
 import io.easy.finance.domain.entity.Movimentacao
 import javax.inject.Inject

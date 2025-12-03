@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.easy.finance.domain.entity.Conta
-import io.easy.finance.domain.usecase.CadastrarConta
-import io.easy.finance.domain.usecase.CalcularSaldoConta
-import io.easy.finance.domain.usecase.ObterContas
+import io.easy.finance.domain.usecase.conta.CadastrarConta
+import io.easy.finance.domain.usecase.conta.CalcularSaldoConta
+import io.easy.finance.domain.usecase.conta.ObterContas
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

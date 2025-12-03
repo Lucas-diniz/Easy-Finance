@@ -15,8 +15,8 @@ data class Movimentacao(
     val recorrente: Boolean = false,
     val dataFim: LocalDate? = null,
 ) {
-    val mesAno: YearMonth
-        get() = YearMonth.of(data.year, data.month)
+
+    val mesAno: YearMonth get() = YearMonth.of(data.year, data.month)
 
     fun isPago(): Boolean = status == Status.PAGO
 
@@ -44,10 +44,9 @@ data class Movimentacao(
             return mesAno == yearMonth
         }
 
-        val mesRegistro = mesAno
         val mesLimite = dataFim?.let { YearMonth.from(it) }
 
-        return yearMonth >= mesRegistro && (mesLimite == null || yearMonth <= mesLimite)
+        return yearMonth >= mesAno && (mesLimite == null || yearMonth <= mesLimite)
     }
 
     fun formatarValor(): String = String.format("R$ %.2f", valor / 100.0)

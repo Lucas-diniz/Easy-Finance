@@ -4,11 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.easy.finance.domain.entity.MovimentacaoMensal
-import io.easy.finance.domain.usecase.CalcularMovimentacoesMensaisUseCase
-import io.easy.finance.domain.usecase.CalcularPrevisaoMensalUseCase
-import io.easy.finance.domain.usecase.CalcularSaldoConta
-import io.easy.finance.domain.usecase.ObterContas
-import io.easy.finance.domain.usecase.ObterMovimentacoes
+import io.easy.finance.domain.usecase.movimentacao.CalcularMovimentacoesMensaisUseCase
+import io.easy.finance.domain.usecase.conta.CalcularSaldoConta
+import io.easy.finance.domain.usecase.conta.ObterContas
+import io.easy.finance.domain.usecase.movimentacao.crud.ObterMovimentacoes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,7 +25,6 @@ class HomeViewModel
         private val obterMovimentacoes: ObterMovimentacoes,
         private val calcularSaldoConta: CalcularSaldoConta,
         private val calcularMovimentacoesMensaisUseCase: CalcularMovimentacoesMensaisUseCase,
-        private val calcularPrevisaoMensalUseCase: CalcularPrevisaoMensalUseCase,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(HomeUiState())
         val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -91,12 +89,12 @@ class HomeViewModel
 
         fun calcularMovimentacoesMensais(): List<MovimentacaoMensal> {
             val movimentacoes = _uiState.value.movimentacoes
-            return calcularMovimentacoesMensaisUseCase(movimentacoes)
+            return calcularMovimentacoesMensaisUseCase(movimentacoes, false)
         }
 
         fun calcularPrevisaoMensal(): List<MovimentacaoMensal> {
             val movimentacoes = _uiState.value.movimentacoes
-            return calcularPrevisaoMensalUseCase(movimentacoes)
+            return calcularMovimentacoesMensaisUseCase(movimentacoes, true)
         }
 
         fun limparErro() {

@@ -7,29 +7,28 @@ import java.util.UUID
 import javax.inject.Inject
 
 class SalvarStatusOverrideUseCase
-    @Inject
-    constructor(
-        private val statusOverrideDao: StatusOverrideDao,
+@Inject
+constructor(
+    private val statusOverrideDao: StatusOverrideDao,
+) {
+    /**
+     * Salva uma sobrescrita de status para uma movimentação recorrente em um mês específico.
+     * Usado quando o usuário quer mudar o status de apenas um mês de uma recorrente.
+     */
+    suspend operator fun invoke(
+        movimentacaoRecorrenteId: String,
+        mes: Int,
+        ano: Int,
+        novoStatus: Status,
     ) {
-        /**
-         * Salva uma sobrescrita de status para uma movimentação recorrente em um mês específico.
-         * Usado quando o usuário quer mudar o status de apenas um mês de uma recorrente.
-         */
-        suspend operator fun invoke(
-            movimentacaoRecorrenteId: String,
-            mes: Int,
-            ano: Int,
-            novoStatus: Status,
-        ) {
-            val override =
-                StatusOverrideEntity(
-                    id = UUID.randomUUID().toString(),
-                    movimentacaoRecorrenteId = movimentacaoRecorrenteId,
-                    mes = mes,
-                    ano = ano,
-                    novoStatus = novoStatus,
-                )
+        val override = StatusOverrideEntity(
+            id = UUID.randomUUID().toString(),
+            movimentacaoRecorrenteId = movimentacaoRecorrenteId,
+            mes = mes,
+            ano = ano,
+            novoStatus = novoStatus,
+        )
 
-            statusOverrideDao.insert(override)
-        }
+        statusOverrideDao.insert(override)
     }
+}
