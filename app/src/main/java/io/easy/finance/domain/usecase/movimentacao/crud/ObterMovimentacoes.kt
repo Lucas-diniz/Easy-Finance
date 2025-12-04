@@ -4,7 +4,6 @@ import io.easy.finance.domain.entity.Movimentacao
 import io.easy.finance.domain.repository.MovimentacaoRepository
 import io.easy.finance.domain.usecase.movimentacao.recorente.ExpandirMovimentacoesRecorrentesUseCase
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.YearMonth
 import javax.inject.Inject

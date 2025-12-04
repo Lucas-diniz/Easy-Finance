@@ -24,7 +24,7 @@ fun MovimentacaoRecorente.toDomain(): io.easy.finance.domain.entity.Movimentacao
     )
 }
 
-fun MovimentacaoRecorente.toEntity(): MovimentacaoRecorente {
+fun io.easy.finance.domain.entity.MovimentacaoRecorente.toEntity(): MovimentacaoRecorente {
     return MovimentacaoRecorente(
         id = id,
         movimentacaoRecorrenteId = movimentacaoRecorrenteId,

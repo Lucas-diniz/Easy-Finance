@@ -2,8 +2,10 @@ package io.easy.finance.data.local
 
 import io.easy.finance.data.local.dao.ContaDao
 import io.easy.finance.data.local.dao.MovimentacaoDao
+import io.easy.finance.data.local.dao.MovimentacaoRecorenteDao
 import io.easy.finance.data.local.entity.ContaEntity
 import io.easy.finance.data.local.entity.MovimentacaoEntity
+import io.easy.finance.data.local.entity.MovimentacaoRecorente
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
@@ -14,6 +16,7 @@ class LocalDataSource
     ) {
         private val contaDao: ContaDao = database.contaDao()
         private val movimentacaoDao: MovimentacaoDao = database.movimentacaoDao()
+        private val movimentacaoRecorenteDao: MovimentacaoRecorenteDao = database.statusOverrideDao()
 
         suspend fun insertConta(conta: ContaEntity) {
             contaDao.insert(conta)
@@ -57,5 +60,25 @@ class LocalDataSource
 
         suspend fun deleteMovimentacaoById(movimentacaoId: String) {
             movimentacaoDao.deleteById(movimentacaoId)
+        }
+
+        suspend fun insertMovimentacaoRecorenteOverride(override: MovimentacaoRecorente) {
+            movimentacaoRecorenteDao.insert(override)
+        }
+
+        suspend fun getMovimentacaoRecorenteOverride(
+            movimentacaoId: String,
+            mes: Int,
+            ano: Int,
+        ): MovimentacaoRecorente? {
+            return movimentacaoRecorenteDao.getOverride(movimentacaoId, mes, ano)
+        }
+
+        suspend fun deleteMovimentacaoRecorenteOverride(id: String) {
+            movimentacaoRecorenteDao.delete(id)
+        }
+
+        suspend fun deleteMovimentacaoRecorenteOverridesByMovimentacaoId(movimentacaoId: String) {
+            movimentacaoRecorenteDao.deleteByMovimentacaoId(movimentacaoId)
         }
     }

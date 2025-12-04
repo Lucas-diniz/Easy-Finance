@@ -5,8 +5,10 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.easy.finance.data.repository.ContaRepositoryImpl
+import io.easy.finance.data.repository.MovimentacaoRecorenteRepositoryImpl
 import io.easy.finance.data.repository.MovimentacaoRepositoryImpl
 import io.easy.finance.domain.repository.ContaRepository
+import io.easy.finance.domain.repository.MovimentacaoRecorenteRepository
 import io.easy.finance.domain.repository.MovimentacaoRepository
 import javax.inject.Singleton
 
@@ -22,4 +24,10 @@ abstract class RepositoryModule {
     abstract fun bindMovimentacaoRepository(
         movimentacaoRepositoryImpl: MovimentacaoRepositoryImpl,
     ): MovimentacaoRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMovimentacaoRecorenteRepository(
+        movimentacaoRecorenteRepositoryImpl: MovimentacaoRecorenteRepositoryImpl,
+    ): MovimentacaoRecorenteRepository
 }
