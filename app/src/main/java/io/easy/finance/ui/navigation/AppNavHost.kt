@@ -52,7 +52,9 @@ fun AppNavHost(
 
         // Movimentacao Screen
         composable<AppRoute.Movimentacao> {
-            MovimentacaoScreen()
+            MovimentacaoScreen(
+                onNavigateBack = { navController.popBackStack() },
+            )
         }
 
         // Detalhe Mes Screen

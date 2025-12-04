@@ -171,10 +171,6 @@ fun CarouselContas(
                 onClick = onClickConta,
             )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        PagerIndicators(pagerState = pagerState)
     }
 }
 

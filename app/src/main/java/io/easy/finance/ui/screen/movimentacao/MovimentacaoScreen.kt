@@ -50,7 +50,10 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun MovimentacaoScreen(viewModel: MovimentacaoViewModel = hiltViewModel()) {
+fun MovimentacaoScreen(
+    viewModel: MovimentacaoViewModel = hiltViewModel(),
+    onNavigateBack: () -> Unit = {},
+) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -58,6 +61,14 @@ fun MovimentacaoScreen(viewModel: MovimentacaoViewModel = hiltViewModel()) {
         uiState.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
             viewModel.limparErro()
+        }
+    }
+
+    LaunchedEffect(uiState.successMessage) {
+        uiState.successMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            viewModel.limparSucesso()
+            onNavigateBack()
         }
     }
 

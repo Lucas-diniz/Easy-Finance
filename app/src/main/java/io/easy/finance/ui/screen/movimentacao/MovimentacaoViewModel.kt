@@ -142,6 +142,14 @@ class MovimentacaoViewModel
                             )
 
                         atualizarMovimentacao(movimentacaoAtualizada)
+
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                errorMessage = null,
+                                successMessage = "Movimentação atualizada com sucesso",
+                            )
+                        }
                     } else {
                         // Modo de criação - cadastrar nova movimentação
                         val novaMovimentacao =
@@ -159,13 +167,14 @@ class MovimentacaoViewModel
                             )
 
                         cadastrarMovimentacao(novaMovimentacao)
-                    }
 
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = null,
-                        )
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                errorMessage = null,
+                                successMessage = "Movimentação cadastrada com sucesso",
+                            )
+                        }
                     }
                 } catch (e: Exception) {
                     _uiState.update {
@@ -180,5 +189,9 @@ class MovimentacaoViewModel
 
         fun limparErro() {
             _uiState.update { it.copy(errorMessage = null) }
+        }
+
+        fun limparSucesso() {
+            _uiState.update { it.copy(successMessage = null) }
         }
     }

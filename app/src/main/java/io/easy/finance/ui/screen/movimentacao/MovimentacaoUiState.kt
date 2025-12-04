@@ -9,4 +9,5 @@ data class MovimentacaoUiState(
     val movimentacaoEmEdicao: Movimentacao? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val successMessage: String? = null,
 )
