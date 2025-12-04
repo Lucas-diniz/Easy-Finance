@@ -58,6 +58,12 @@ fun AppNavHost(
             DetalheMesScreen(
                 mes = detalheMesRoute.mes,
                 ano = detalheMesRoute.ano,
+                onNavigateToMovimentacao = {
+                    navController.navigate(AppRoute.Movimentacao())
+                },
+                onNavigateToEditMovimentacao = { movimentacaoId ->
+                    navController.navigate(AppRoute.Movimentacao(movimentacaoId = movimentacaoId))
+                },
             )
         }
     }

@@ -11,9 +11,6 @@ data class DetalheMesUiState(
     val contas: List<Conta> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val mostrarDialogNovaMovimentacao: Boolean = false,
-    val mostrarDialogEditarMovimentacao: Boolean = false,
-    val movimentacaoSelecionada: Movimentacao? = null,
     val mostrarDialogConfirmarDeletar: Boolean = false,
     val movimentacaoParaDeletar: Movimentacao? = null,
 )

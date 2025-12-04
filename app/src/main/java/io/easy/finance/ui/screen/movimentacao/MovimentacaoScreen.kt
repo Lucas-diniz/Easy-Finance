@@ -61,6 +61,8 @@ fun MovimentacaoScreen(viewModel: MovimentacaoViewModel = hiltViewModel()) {
         }
     }
 
+    val isEditMode = uiState.movimentacaoEmEdicao != null
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
@@ -72,13 +74,14 @@ fun MovimentacaoScreen(viewModel: MovimentacaoViewModel = hiltViewModel()) {
                     .padding(16.dp),
         ) {
             Text(
-                text = "Movimentações",
+                text = if (isEditMode) "Editar Movimentação" else "Movimentações",
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(bottom = 16.dp),
             )
 
             FormularioMovimentacao(
                 contas = uiState.contas,
+                movimentacaoEmEdicao = uiState.movimentacaoEmEdicao,
                 onSalvar = { tag, conta, tipo, status, descricao, valor, data, recorrente, dataFim ->
                     viewModel.salvarMovimentacao(tag, conta, tipo, status, descricao, valor, data, recorrente, dataFim)
                 },
@@ -114,20 +117,30 @@ fun MovimentacaoScreen(viewModel: MovimentacaoViewModel = hiltViewModel()) {
 @Composable
 fun FormularioMovimentacao(
     contas: List<Conta>,
+    movimentacaoEmEdicao: Movimentacao?,
     onSalvar: (String, Conta, Tipo, Status, String, Long, LocalDate, Boolean, LocalDate?) -> Unit,
     isLoading: Boolean,
 ) {
-    var tag by rememberSaveable { mutableStateOf("") }
-    var contaSelecionada by remember { mutableStateOf<Conta?>(contas.firstOrNull()) }
-    var tipoSelecionado by remember { mutableStateOf(Tipo.SAIDA) }
-    var statusSelecionado by remember { mutableStateOf(Status.PENDENTE) }
-    var descricao by rememberSaveable { mutableStateOf("") }
-    var valorText by rememberSaveable { mutableStateOf("") }
+    val isEditMode = movimentacaoEmEdicao != null
+
+    var tag by rememberSaveable { mutableStateOf(movimentacaoEmEdicao?.tag ?: "") }
+    var contaSelecionada by remember { mutableStateOf<Conta?>(movimentacaoEmEdicao?.conta ?: contas.firstOrNull()) }
+    var tipoSelecionado by remember { mutableStateOf(movimentacaoEmEdicao?.tipo ?: Tipo.SAIDA) }
+    var statusSelecionado by remember { mutableStateOf(movimentacaoEmEdicao?.status ?: Status.PENDENTE) }
+    var descricao by rememberSaveable { mutableStateOf(movimentacaoEmEdicao?.descricao ?: "") }
+    var valorText by rememberSaveable { mutableStateOf(movimentacaoEmEdicao?.valor?.toString() ?: "") }
     var dataText by rememberSaveable {
-        mutableStateOf(LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+        mutableStateOf(
+            movimentacaoEmEdicao?.data?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                ?: LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        )
     }
-    var recorrente by rememberSaveable { mutableStateOf(false) }
-    var dataFimText by rememberSaveable { mutableStateOf("") }
+    var recorrente by rememberSaveable { mutableStateOf(movimentacaoEmEdicao?.recorrente ?: false) }
+    var dataFimText by rememberSaveable {
+        mutableStateOf(
+            movimentacaoEmEdicao?.dataFim?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) ?: ""
+        )
+    }
 
     var contaExpandida by remember { mutableStateOf(false) }
     var tipoExpandido by remember { mutableStateOf(false) }
@@ -147,7 +160,7 @@ fun FormularioMovimentacao(
                     .padding(16.dp),
         ) {
             Text(
-                text = "Nova Movimentação",
+                text = if (isEditMode) "Editar Movimentação" else "Nova Movimentação",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
@@ -383,13 +396,16 @@ fun FormularioMovimentacao(
                             recorrente,
                             dataFim,
                         )
-                        tag = ""
-                        contaSelecionada = contas.firstOrNull()
-                        descricao = ""
-                        valorText = ""
-                        dataText = ""
-                        recorrente = false
-                        dataFimText = ""
+                        // Limpar campos apenas no modo de criação
+                        if (!isEditMode) {
+                            tag = ""
+                            contaSelecionada = contas.firstOrNull()
+                            descricao = ""
+                            valorText = ""
+                            dataText = ""
+                            recorrente = false
+                            dataFimText = ""
+                        }
                     }
                 },
                 modifier = Modifier.align(Alignment.End),
@@ -399,7 +415,7 @@ fun FormularioMovimentacao(
                 if (isLoading) {
                     CircularProgressIndicator()
                 } else {
-                    Text("Salvar")
+                    Text(if (isEditMode) "Atualizar" else "Salvar")
                 }
             }
         }

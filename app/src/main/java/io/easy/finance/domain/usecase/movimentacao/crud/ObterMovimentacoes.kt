@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.YearMonth
 import javax.inject.Inject
-import kotlin.collections.groupBy
 
 class ObterMovimentacoes
 @Inject
@@ -17,17 +16,10 @@ constructor(
 ) {
     suspend operator fun invoke(): Flow<List<Movimentacao>> {
         return repository.getAllMovimentacoes().map { listaOriginal ->
-
-            val agrupadasPorMes: Map<YearMonth, List<Movimentacao>> = listaOriginal.groupBy { it.mesAno }
-            val ordenadaCronologicamente = agrupadasPorMes.keys.sorted()
-
-            val inicio = ordenadaCronologicamente.firstOrNull() ?: YearMonth.now()
-            val fim = ordenadaCronologicamente.lastOrNull() ?: YearMonth.now()
-
             expandirRecorrentes(
                 listaOriginal,
-                inicio,
-                fim
+                YearMonth.of(YearMonth.now().year, 1),
+                YearMonth.of(YearMonth.now().year, 12)
             )
         }
     }

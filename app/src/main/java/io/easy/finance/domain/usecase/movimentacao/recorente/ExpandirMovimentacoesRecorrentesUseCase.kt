@@ -6,50 +6,51 @@ import java.time.YearMonth
 import javax.inject.Inject
 
 class ExpandirMovimentacoesRecorrentesUseCase
-    @Inject
-    constructor(
-        private val repository: MovimentacaoRecorenteRepository,
-    ) {
-        suspend operator fun invoke(
-            movimentacoes: List<Movimentacao>,
-            mesInicio: YearMonth,
-            mesFim: YearMonth,
-        ): List<Movimentacao> {
-            return mutableListOf<Movimentacao>().apply {
-                movimentacoes.forEach { mov ->
-                    if (mov.recorrente) {
-                        var mesDeCadastro = mov.mesAno
-                        val dataFim = mov.dataFim?.let { YearMonth.from(it) }
+@Inject
+constructor(
+    private val repository: MovimentacaoRecorenteRepository,
+) {
+    suspend operator fun invoke(
+        movimentacoes: List<Movimentacao>,
+        mesInicio: YearMonth,
+        mesFim: YearMonth,
+    ): List<Movimentacao> {
 
-                        val limite = if (dataFim != null && dataFim < mesFim) dataFim else mesFim
+        val movimentacaoExpendida = mutableListOf<Movimentacao>()
 
-                        while (mesDeCadastro <= limite) {
-                            if (mesDeCadastro >= mesInicio) {
-                                val movMesNovo = mov.expandirParaMes(mesDeCadastro)
+        movimentacoes.forEach { mov ->
+            if (mov.recorrente) {
+                var mesDeCadastro = mov.mesAno
+                val dataFim = mov.dataFim?.let { YearMonth.from(it) }
 
-                                val override = repository.obterMovimentacao(
-                                    movMesNovo.extractOriginalId(),
-                                    movMesNovo.data.monthValue,
-                                    movMesNovo.data.year,
-                                )
+                val limite = if (dataFim != null && dataFim < mesFim) dataFim else mesFim
 
-                                val movimentacaoFinal = override?.let {
-                                    movMesNovo.copy(status = it.novoStatus)
-                                } ?: movMesNovo
+                while (mesDeCadastro <= limite) {
+                    val movMesNovo = mov.expandirParaMes(mesDeCadastro)
 
-                                this.add(movimentacaoFinal)
-                            }
-                            mesDeCadastro = mesDeCadastro.plusMonths(1)
-                        }
-                    } else {
-                        this.add(mov)
-                    }
+                    val override = repository.obterMovimentacao(
+                        movMesNovo.extractOriginalId(),
+                        movMesNovo.data.monthValue,
+                        movMesNovo.data.year,
+                    )
+
+                    val movimentacaoFinal = override?.let {
+                        movMesNovo.copy(status = it.novoStatus)
+                    } ?: movMesNovo
+
+                    movimentacaoExpendida.add(movimentacaoFinal)
+                    mesDeCadastro = mesDeCadastro.plusMonths(1)
                 }
+            } else {
+                movimentacaoExpendida.add(mov)
             }
         }
 
-        fun isVirtual(movimentacaoId: String): Boolean = movimentacaoId.contains("_")
-
-        fun extrairIdOriginal(movimentacaoId: String): String =
-            if (isVirtual(movimentacaoId)) movimentacaoId.substringBefore("_") else movimentacaoId
+        return movimentacaoExpendida
     }
+
+    fun isVirtual(movimentacaoId: String): Boolean = movimentacaoId.contains("_")
+
+    fun extrairIdOriginal(movimentacaoId: String): String =
+        if (isVirtual(movimentacaoId)) movimentacaoId.substringBefore("_") else movimentacaoId
+}
