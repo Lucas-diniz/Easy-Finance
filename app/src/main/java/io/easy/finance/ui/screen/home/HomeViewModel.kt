@@ -33,7 +33,7 @@ class HomeViewModel
             carregarDados()
         }
 
-        private fun carregarDados() {
+        fun carregarDados() {
             viewModelScope.launch {
                 _uiState.update { it.copy(isLoading = true) }
 

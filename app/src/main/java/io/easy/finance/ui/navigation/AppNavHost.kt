@@ -39,6 +39,9 @@ fun AppNavHost(
                 onNavigateToConta = {
                     navController.navigate(AppRoute.Conta)
                 },
+                onNavigateToMovimentacao = {
+                    navController.navigate(AppRoute.Movimentacao())
+                },
             )
         }
 

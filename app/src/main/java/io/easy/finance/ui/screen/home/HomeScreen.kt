@@ -28,6 +28,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,9 +50,18 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToDetalheMes: (Int, Int) -> Unit = { _, _ -> },
     onNavigateToConta: () -> Unit = {},
+    onNavigateToMovimentacao: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Refresh data whenever screen is resumed
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.carregarDados()
+        }
+    }
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
@@ -70,11 +82,11 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onNavigateToConta,
+                onClick = onNavigateToMovimentacao,
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Cadastrar Conta",
+                    contentDescription = "Cadastrar Movimentação",
                 )
             }
         },
@@ -95,6 +107,7 @@ fun HomeScreen(
                     CarouselContas(
                         contas = uiState.contas,
                         saldosCalculados = uiState.saldosCalculados,
+                        onClickConta = onNavigateToConta,
                     )
                 }
 
@@ -141,6 +154,7 @@ fun HomeScreen(
 fun CarouselContas(
     contas: List<Conta>,
     saldosCalculados: Map<String, Long>,
+    onClickConta: () -> Unit = {},
 ) {
     val pagerState = rememberPagerState(pageCount = { contas.size })
 
@@ -151,7 +165,11 @@ fun CarouselContas(
         ) { page ->
             val conta = contas[page]
             val saldoCalculado = saldosCalculados[conta.id] ?: conta.saldo
-            ContaCard(conta = conta, saldoCalculado = saldoCalculado)
+            ContaCard(
+                conta = conta,
+                saldoCalculado = saldoCalculado,
+                onClick = onClickConta,
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -164,10 +182,12 @@ fun CarouselContas(
 fun ContaCard(
     conta: Conta,
     saldoCalculado: Long,
+    onClick: () -> Unit = {},
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        onClick = onClick,
     ) {
         Column(
             modifier =
