@@ -25,6 +25,6 @@ class SalvarMovimentacaoRecorenteStatusUseCase
                 novoStatus = novoStatus,
             )
 
-            repository.salvarOverride(override)
+            repository.salvarMovimentacao(override)
         }
     }

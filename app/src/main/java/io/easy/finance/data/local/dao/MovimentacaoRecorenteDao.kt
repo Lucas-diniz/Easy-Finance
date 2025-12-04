@@ -12,14 +12,14 @@ interface MovimentacaoRecorenteDao {
     @Query(
         "SELECT * FROM movimentacoes_recorentes WHERE movimentacaoRecorrenteId = :movimentacaoId AND mes = :mes AND ano = :ano",
     )
-    suspend fun getOverride(
+    suspend fun getMovimentacaoRecorente(
         movimentacaoId: String,
         mes: Int,
         ano: Int,
     ): MovimentacaoRecorente?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(override: MovimentacaoRecorente)
+    suspend fun insert(movimentacaoRecorente: MovimentacaoRecorente)
 
     @Query("DELETE FROM movimentacoes_recorentes WHERE id = :id")
     suspend fun delete(id: String)

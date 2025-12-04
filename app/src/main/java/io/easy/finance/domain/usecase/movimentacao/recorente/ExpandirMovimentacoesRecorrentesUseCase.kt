@@ -27,7 +27,7 @@ class ExpandirMovimentacoesRecorrentesUseCase
                             if (mesDeCadastro >= mesInicio) {
                                 val movMesNovo = mov.expandirParaMes(mesDeCadastro)
 
-                                val override = repository.obterOverride(
+                                val override = repository.obterMovimentacao(
                                     movMesNovo.extractOriginalId(),
                                     movMesNovo.data.monthValue,
                                     movMesNovo.data.year,

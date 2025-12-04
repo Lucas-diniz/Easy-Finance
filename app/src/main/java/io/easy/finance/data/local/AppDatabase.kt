@@ -22,5 +22,5 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun movimentacaoDao(): MovimentacaoDao
 
-    abstract fun statusOverrideDao(): MovimentacaoRecorenteDao
+    abstract fun movimentacaoRecorenteDao(): MovimentacaoRecorenteDao
 }
