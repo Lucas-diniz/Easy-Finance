@@ -1,8 +1,7 @@
-package io.easy.finance.domain.usecase
+package io.easy.finance.domain.usecase.movimentacao.recorente
 
 import io.easy.finance.data.local.dao.StatusOverrideDao
 import io.easy.finance.domain.entity.Movimentacao
-import io.easy.finance.domain.usecase.movimentacao.recorente.ExpandirMovimentacoesRecorrentesUseCase
 import java.time.YearMonth
 import javax.inject.Inject
 
@@ -17,6 +16,7 @@ constructor(
         mesInicio: YearMonth,
         mesFim: YearMonth,
     ): List<Movimentacao> {
+
         val expandidas = expandirRecorrentes(movimentacoes, mesInicio, mesFim)
 
         return expandidas.map { mov ->

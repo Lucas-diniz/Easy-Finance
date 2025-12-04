@@ -11,6 +11,10 @@ class CalcularMovimentacoesMensaisUseCase
 constructor(
     private val expandirRecorrentes: ExpandirMovimentacoesRecorrentesUseCase,
 ) {
+
+    /**
+    * Ao calcular as movimentações com pendente true é calculado a projeção mensal
+    * */
     operator fun invoke(movimentacoes: List<Movimentacao>, pendentes: Boolean): List<MovimentacaoMensal> {
         val mesAtual = YearMonth.now()
 

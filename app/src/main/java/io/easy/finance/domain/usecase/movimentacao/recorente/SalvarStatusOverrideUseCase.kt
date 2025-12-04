@@ -1,4 +1,4 @@
-package io.easy.finance.domain.usecase
+package io.easy.finance.domain.usecase.movimentacao.recorente
 
 import io.easy.finance.data.local.dao.StatusOverrideDao
 import io.easy.finance.data.local.entity.StatusOverrideEntity
