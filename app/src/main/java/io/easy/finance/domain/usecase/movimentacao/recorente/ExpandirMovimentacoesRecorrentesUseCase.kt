@@ -1,16 +1,16 @@
 package io.easy.finance.domain.usecase.movimentacao.recorente
 
-import io.easy.finance.data.local.dao.StatusOverrideDao
+import io.easy.finance.data.local.dao.MovimentacaoRecorenteDao
 import io.easy.finance.domain.entity.Movimentacao
 import java.time.YearMonth
 import javax.inject.Inject
 
-class ExpandirMovimentacoesRecorrentesUseCase
+class SalvarMovimentacaoRecorenteStatusUseCase
 @Inject
 constructor(
-    private val statusOverrideDao: StatusOverrideDao,
+    private val movimentacaoRecorenteDao: MovimentacaoRecorenteDao,
 ) {
-    operator fun invoke(
+    suspend operator fun invoke(
         movimentacoes: List<Movimentacao>,
         mesInicio: YearMonth,
         mesFim: YearMonth,
@@ -27,11 +27,11 @@ constructor(
                         if (mesDeCadastro >= mesInicio) {
 
                             val movMesNovo = mov.expandirParaMes(mesDeCadastro)
-                            statusOverrideDao.getOverride(
+                            movimentacaoRecorenteDao.getOverride(
                                 movMesNovo.extractOriginalId(),
                                 movMesNovo.data.monthValue,
                                 movMesNovo.data.year
-                            )?.let { movMesNovo.copy(status = it.novoStatus) } ?: movMesNovo
+                            )?.let { movMesNovo.copy(status = it.novoStatus) } ?: mov
 
                             this.add(movMesNovo)
                         }

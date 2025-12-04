@@ -28,8 +28,7 @@ constructor(
         val inicio = ordenadaCronologicamente.firstOrNull() ?: mesAtual
         val fim = ordenadaCronologicamente.lastOrNull() ?: mesAtual
 
-        val movimentacoesExpandidas = expandirRecorrentes(movimentacoes, inicio, fim)
-        val agrupadasExpandidas = movimentacoesExpandidas.groupBy { it.mesAno }
+        val agrupadasExpandidas = movimentacoes.groupBy { it.mesAno }
 
         return generateSequence(inicio) { it.plusMonths(1) }
             .takeWhile { it <= fim }

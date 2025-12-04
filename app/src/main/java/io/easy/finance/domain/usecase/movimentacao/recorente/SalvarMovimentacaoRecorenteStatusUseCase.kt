@@ -1,15 +1,15 @@
 package io.easy.finance.domain.usecase.movimentacao.recorente
 
-import io.easy.finance.data.local.dao.StatusOverrideDao
-import io.easy.finance.data.local.entity.StatusOverrideEntity
+import io.easy.finance.data.local.dao.MovimentacaoRecorenteDao
+import io.easy.finance.data.local.entity.MovimentacaoRecorente
 import io.easy.finance.domain.entity.Status
 import java.util.UUID
 import javax.inject.Inject
 
-class SalvarStatusOverrideUseCase
+class SalvarMovimentacaoRecorenteStatusUseCase
 @Inject
 constructor(
-    private val statusOverrideDao: StatusOverrideDao,
+    private val movimentacaoRecorenteDao: MovimentacaoRecorenteDao,
 ) {
     /**
      * Salva uma sobrescrita de status para uma movimentação recorrente em um mês específico.
@@ -21,7 +21,7 @@ constructor(
         ano: Int,
         novoStatus: Status,
     ) {
-        val override = StatusOverrideEntity(
+        val override = MovimentacaoRecorente(
             id = UUID.randomUUID().toString(),
             movimentacaoRecorrenteId = movimentacaoRecorrenteId,
             mes = mes,
@@ -29,6 +29,6 @@ constructor(
             novoStatus = novoStatus,
         )
 
-        statusOverrideDao.insert(override)
+        movimentacaoRecorenteDao.insert(override)
     }
 }
