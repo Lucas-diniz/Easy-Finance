@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.easy.finance.domain.entity.MovimentacaoMensal
-import io.easy.finance.domain.usecase.movimentacao.CalcularMovimentacoesMensaisUseCase
 import io.easy.finance.domain.usecase.conta.CalcularSaldoConta
 import io.easy.finance.domain.usecase.conta.ObterContas
+import io.easy.finance.domain.usecase.movimentacao.CalcularMovimentacoesMensaisUseCase
 import io.easy.finance.domain.usecase.movimentacao.crud.ObterMovimentacoes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

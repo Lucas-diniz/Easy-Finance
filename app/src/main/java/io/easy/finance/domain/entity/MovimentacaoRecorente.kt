@@ -1,6 +1,6 @@
 package io.easy.finance.domain.entity
 
-data class MovimentacaoRecorente (
+data class MovimentacaoRecorente(
     val id: String,
     val movimentacaoRecorrenteId: String,
     val mes: Int,

@@ -3,7 +3,7 @@ package io.easy.finance.domain.repository
 import io.easy.finance.domain.entity.MovimentacaoRecorente
 
 interface MovimentacaoRecorenteRepository {
-    suspend fun salvarMovimentacao(override: MovimentacaoRecorente)
+    suspend fun salvarMovimentacao(movimentacaoRecorente: MovimentacaoRecorente)
 
     suspend fun obterMovimentacao(
         movimentacaoId: String,

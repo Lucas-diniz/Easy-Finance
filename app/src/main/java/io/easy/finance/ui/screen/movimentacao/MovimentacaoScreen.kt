@@ -1,6 +1,5 @@
 package io.easy.finance.ui.screen.movimentacao
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -43,7 +40,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.easy.finance.domain.entity.Conta
-import io.easy.finance.domain.entity.Movimentacao
 import io.easy.finance.domain.entity.Status
 import io.easy.finance.domain.entity.Tipo
 import java.time.LocalDate
@@ -72,8 +68,6 @@ fun MovimentacaoScreen(
         }
     }
 
-    val isEditMode = uiState.movimentacaoEmEdicao != null
-
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
@@ -85,41 +79,18 @@ fun MovimentacaoScreen(
                     .padding(16.dp),
         ) {
             Text(
-                text = if (isEditMode) "Editar Movimentação" else "Movimentações",
+                text = "Movimentações",
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(bottom = 16.dp),
             )
 
             FormularioMovimentacao(
                 contas = uiState.contas,
-                movimentacaoEmEdicao = uiState.movimentacaoEmEdicao,
                 onSalvar = { tag, conta, tipo, status, descricao, valor, data, recorrente, dataFim ->
                     viewModel.salvarMovimentacao(tag, conta, tipo, status, descricao, valor, data, recorrente, dataFim)
                 },
                 isLoading = uiState.isLoading,
             )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Movimentações Cadastradas",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-
-            if (uiState.isLoading && uiState.movimentacoes.isEmpty()) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                )
-            } else if (uiState.movimentacoes.isEmpty()) {
-                Text(
-                    text = "Nenhuma movimentação cadastrada",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(16.dp),
-                )
-            } else {
-                ListaMovimentacoes(movimentacoes = uiState.movimentacoes)
-            }
         }
     }
 }
@@ -128,30 +99,20 @@ fun MovimentacaoScreen(
 @Composable
 fun FormularioMovimentacao(
     contas: List<Conta>,
-    movimentacaoEmEdicao: Movimentacao?,
     onSalvar: (String, Conta, Tipo, Status, String, Long, LocalDate, Boolean, LocalDate?) -> Unit,
     isLoading: Boolean,
 ) {
-    val isEditMode = movimentacaoEmEdicao != null
-
-    var tag by rememberSaveable { mutableStateOf(movimentacaoEmEdicao?.tag ?: "") }
-    var contaSelecionada by remember { mutableStateOf<Conta?>(movimentacaoEmEdicao?.conta ?: contas.firstOrNull()) }
-    var tipoSelecionado by remember { mutableStateOf(movimentacaoEmEdicao?.tipo ?: Tipo.SAIDA) }
-    var statusSelecionado by remember { mutableStateOf(movimentacaoEmEdicao?.status ?: Status.PENDENTE) }
-    var descricao by rememberSaveable { mutableStateOf(movimentacaoEmEdicao?.descricao ?: "") }
-    var valorText by rememberSaveable { mutableStateOf(movimentacaoEmEdicao?.valor?.toString() ?: "") }
+    var tag by rememberSaveable { mutableStateOf("") }
+    var contaSelecionada by remember { mutableStateOf<Conta?>(contas.firstOrNull()) }
+    var tipoSelecionado by remember { mutableStateOf(Tipo.SAIDA) }
+    var statusSelecionado by remember { mutableStateOf(Status.PENDENTE) }
+    var descricao by rememberSaveable { mutableStateOf("") }
+    var valorText by rememberSaveable { mutableStateOf("") }
     var dataText by rememberSaveable {
-        mutableStateOf(
-            movimentacaoEmEdicao?.data?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                ?: LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-        )
+        mutableStateOf(LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
     }
-    var recorrente by rememberSaveable { mutableStateOf(movimentacaoEmEdicao?.recorrente ?: false) }
-    var dataFimText by rememberSaveable {
-        mutableStateOf(
-            movimentacaoEmEdicao?.dataFim?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) ?: ""
-        )
-    }
+    var recorrente by rememberSaveable { mutableStateOf(false) }
+    var dataFimText by rememberSaveable { mutableStateOf("") }
 
     var contaExpandida by remember { mutableStateOf(false) }
     var tipoExpandido by remember { mutableStateOf(false) }
@@ -171,7 +132,7 @@ fun FormularioMovimentacao(
                     .padding(16.dp),
         ) {
             Text(
-                text = if (isEditMode) "Editar Movimentação" else "Nova Movimentação",
+                text = "Nova Movimentação",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
@@ -407,104 +368,17 @@ fun FormularioMovimentacao(
                             recorrente,
                             dataFim,
                         )
-                        // Limpar campos apenas no modo de criação
-                        if (!isEditMode) {
-                            tag = ""
-                            contaSelecionada = contas.firstOrNull()
-                            descricao = ""
-                            valorText = ""
-                            dataText = ""
-                            recorrente = false
-                            dataFimText = ""
-                        }
                     }
                 },
                 modifier = Modifier.align(Alignment.End),
-                enabled = tag.isNotBlank() && contaSelecionada != null &&
-                    descricao.isNotBlank() && !isLoading && contas.isNotEmpty(),
+                enabled =
+                    tag.isNotBlank() && contaSelecionada != null &&
+                        descricao.isNotBlank() && !isLoading && contas.isNotEmpty(),
             ) {
                 if (isLoading) {
                     CircularProgressIndicator()
                 } else {
-                    Text(if (isEditMode) "Atualizar" else "Salvar")
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ListaMovimentacoes(movimentacoes: List<Movimentacao>) {
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(movimentacoes) { movimentacao ->
-            MovimentacaoItem(movimentacao = movimentacao)
-        }
-    }
-}
-
-@Composable
-fun MovimentacaoItem(movimentacao: Movimentacao) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = movimentacao.descricao,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "Tag: ${movimentacao.tag}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        text = "Conta: ${movimentacao.conta.nome}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        text = "Data: ${movimentacao.data.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    if (movimentacao.recorrente) {
-                        Text(
-                            text = "🔁 Recorrente",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = String.format("R$ %.2f", movimentacao.valor / 100.0),
-                        style = MaterialTheme.typography.titleMedium,
-                        color =
-                            if (movimentacao.tipo == Tipo.ENTRADA) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.error
-                            },
-                    )
-                    Text(
-                        text = movimentacao.tipo.name,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        text = movimentacao.status.name,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    Text("Salvar")
                 }
             }
         }

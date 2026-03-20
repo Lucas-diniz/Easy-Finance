@@ -14,13 +14,16 @@ sealed interface AppRoute {
     data object Conta : AppRoute
 
     @Serializable
-    data class Movimentacao(
-        val movimentacaoId: String? = null,
-    ) : AppRoute
+    data object Movimentacao : AppRoute
 
     @Serializable
     data class DetalheMes(
         val mes: Int,
         val ano: Int,
+    ) : AppRoute
+
+    @Serializable
+    data class EditarMovimentacao(
+        val movimentacaoId: String,
     ) : AppRoute
 }

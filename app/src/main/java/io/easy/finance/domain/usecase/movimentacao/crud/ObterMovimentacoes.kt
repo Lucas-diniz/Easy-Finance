@@ -9,18 +9,18 @@ import java.time.YearMonth
 import javax.inject.Inject
 
 class ObterMovimentacoes
-@Inject
-constructor(
-    private val repository: MovimentacaoRepository,
-    private val expandirRecorrentes: ExpandirMovimentacoesRecorrentesUseCase,
-) {
-    suspend operator fun invoke(): Flow<List<Movimentacao>> {
-        return repository.getAllMovimentacoes().map { listaOriginal ->
-            expandirRecorrentes(
-                listaOriginal,
-                YearMonth.of(YearMonth.now().year, 1),
-                YearMonth.of(YearMonth.now().year, 12)
-            )
+    @Inject
+    constructor(
+        private val repository: MovimentacaoRepository,
+        private val expandirRecorrentes: ExpandirMovimentacoesRecorrentesUseCase,
+    ) {
+        suspend operator fun invoke(): Flow<List<Movimentacao>> {
+            return repository.getAllMovimentacoes().map { listaOriginal ->
+                expandirRecorrentes(
+                    listaOriginal,
+                    YearMonth.of(YearMonth.now().year, 1),
+                    YearMonth.of(YearMonth.now().year, 12),
+                )
+            }
         }
     }
-}

@@ -16,9 +16,10 @@ data class MovimentacaoMensal(
     val yearMonth: YearMonth get() = YearMonth.of(ano, mes)
 
     fun getNomeCompleto(): String {
-        val mesNome = Month.of(mes)
-            .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
-            .replaceFirstChar { it.uppercase() }
+        val mesNome =
+            Month.of(mes)
+                .getDisplayName(TextStyle.FULL, Locale("pt", "BR"))
+                .replaceFirstChar { it.uppercase() }
         return "$mesNome $ano"
     }
 
@@ -32,19 +33,22 @@ data class MovimentacaoMensal(
             yearMonth: YearMonth,
             incluirPendentes: Boolean = false,
         ): MovimentacaoMensal {
-            val movimentacoesDoMes = if (incluirPendentes) {
-                movimentacoes
-            } else {
-                movimentacoes.filter { it.isPago() }
-            }
+            val movimentacoesDoMes =
+                if (incluirPendentes) {
+                    movimentacoes
+                } else {
+                    movimentacoes.filter { it.isPago() }
+                }
 
-            val totalEntrada = movimentacoesDoMes
-                .filter { it.isEntrada() }
-                .sumOf { it.valor }
+            val totalEntrada =
+                movimentacoesDoMes
+                    .filter { it.isEntrada() }
+                    .sumOf { it.valor }
 
-            val totalSaida = movimentacoesDoMes
-                .filter { it.isSaida() }
-                .sumOf { it.valor }
+            val totalSaida =
+                movimentacoesDoMes
+                    .filter { it.isSaida() }
+                    .sumOf { it.valor }
 
             return MovimentacaoMensal(
                 mes = yearMonth.monthValue,

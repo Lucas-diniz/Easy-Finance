@@ -10,75 +10,75 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class LocalDataSource
-@Inject
-constructor(
-    database: AppDatabase,
-) {
-    private val contaDao: ContaDao = database.contaDao()
-    private val movimentacaoDao: MovimentacaoDao = database.movimentacaoDao()
-    private val movimentacaoRecorenteDao: MovimentacaoRecorenteDao = database.movimentacaoRecorenteDao()
+    @Inject
+    constructor(
+        database: AppDatabase,
+    ) {
+        private val contaDao: ContaDao = database.contaDao()
+        private val movimentacaoDao: MovimentacaoDao = database.movimentacaoDao()
+        private val movimentacaoRecorenteDao: MovimentacaoRecorenteDao = database.movimentacaoRecorenteDao()
 
-    suspend fun insertConta(conta: ContaEntity) {
-        contaDao.insert(conta)
-    }
+        suspend fun insertConta(conta: ContaEntity) {
+            contaDao.insert(conta)
+        }
 
-    fun getAllContas(): Flow<List<ContaEntity>> {
-        return contaDao.getAllContas()
-    }
+        fun getAllContas(): Flow<List<ContaEntity>> {
+            return contaDao.getAllContas()
+        }
 
-    suspend fun getContaById(contaId: String): ContaEntity? {
-        return contaDao.getContaById(contaId)
-    }
+        suspend fun getContaById(contaId: String): ContaEntity? {
+            return contaDao.getContaById(contaId)
+        }
 
-    suspend fun deleteContaById(contaId: String) {
-        contaDao.deleteById(contaId)
-    }
+        suspend fun deleteContaById(contaId: String) {
+            contaDao.deleteById(contaId)
+        }
 
-    suspend fun insertMovimentacao(movimentacao: MovimentacaoEntity) {
-        movimentacaoDao.insert(movimentacao)
-    }
+        suspend fun insertMovimentacao(movimentacao: MovimentacaoEntity) {
+            movimentacaoDao.insert(movimentacao)
+        }
 
-    suspend fun updateMovimentacao(movimentacao: MovimentacaoEntity) {
-        movimentacaoDao.update(movimentacao)
-    }
+        suspend fun updateMovimentacao(movimentacao: MovimentacaoEntity) {
+            movimentacaoDao.update(movimentacao)
+        }
 
-    fun getAllMovimentacoes(): Flow<List<MovimentacaoEntity>> {
-        return movimentacaoDao.getAllMovimentacoes()
-    }
+        fun getAllMovimentacoes(): Flow<List<MovimentacaoEntity>> {
+            return movimentacaoDao.getAllMovimentacoes()
+        }
 
-    suspend fun getMovimentacaoById(movimentacaoId: String): MovimentacaoEntity? {
-        return movimentacaoDao.getMovimentacaoById(movimentacaoId)
-    }
+        suspend fun getMovimentacaoById(movimentacaoId: String): MovimentacaoEntity? {
+            return movimentacaoDao.getMovimentacaoById(movimentacaoId)
+        }
 
-    fun getMovimentacoesByConta(contaId: String): Flow<List<MovimentacaoEntity>> {
-        return movimentacaoDao.getMovimentacoesByConta(contaId)
-    }
+        fun getMovimentacoesByConta(contaId: String): Flow<List<MovimentacaoEntity>> {
+            return movimentacaoDao.getMovimentacoesByConta(contaId)
+        }
 
-    fun getMovimentacoesPagasByConta(contaId: String): Flow<List<MovimentacaoEntity>> {
-        return movimentacaoDao.getMovimentacoesPagasByConta(contaId)
-    }
+        fun getMovimentacoesPagasByConta(contaId: String): Flow<List<MovimentacaoEntity>> {
+            return movimentacaoDao.getMovimentacoesPagasByConta(contaId)
+        }
 
-    suspend fun deleteMovimentacaoById(movimentacaoId: String) {
-        movimentacaoDao.deleteById(movimentacaoId)
-    }
+        suspend fun deleteMovimentacaoById(movimentacaoId: String) {
+            movimentacaoDao.deleteById(movimentacaoId)
+        }
 
-    suspend fun insertMovimentacaoRecorente(movimentacao: MovimentacaoRecorente) {
-        movimentacaoRecorenteDao.insert(movimentacao)
-    }
+        suspend fun insertMovimentacaoRecorente(movimentacao: MovimentacaoRecorente) {
+            movimentacaoRecorenteDao.insert(movimentacao)
+        }
 
-    suspend fun getMovimentacaoRecorente(
-        movimentacaoId: String,
-        mes: Int,
-        ano: Int,
-    ): MovimentacaoRecorente? {
-        return movimentacaoRecorenteDao.getMovimentacaoRecorente(movimentacaoId, mes, ano)
-    }
+        suspend fun getMovimentacaoRecorente(
+            movimentacaoId: String,
+            mes: Int,
+            ano: Int,
+        ): MovimentacaoRecorente? {
+            return movimentacaoRecorenteDao.getMovimentacaoRecorente(movimentacaoId, mes, ano)
+        }
 
-    suspend fun deleteMovimentacaoRecorente(id: String) {
-        movimentacaoRecorenteDao.delete(id)
-    }
+        suspend fun deleteMovimentacaoRecorente(id: String) {
+            movimentacaoRecorenteDao.delete(id)
+        }
 
-    suspend fun deleteMovimentacaoRecorenteOverridesByMovimentacaoId(movimentacaoId: String) {
-        movimentacaoRecorenteDao.deleteByMovimentacaoId(movimentacaoId)
+        suspend fun deleteMovimentacaoRecorenteByMovimentacaoId(movimentacaoId: String) {
+            movimentacaoRecorenteDao.deleteByMovimentacaoId(movimentacaoId)
+        }
     }
-}

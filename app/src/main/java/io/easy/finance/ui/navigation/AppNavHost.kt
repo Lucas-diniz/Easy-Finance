@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import io.easy.finance.ui.screen.conta.ContaScreen
 import io.easy.finance.ui.screen.detail.DetalheMesScreen
+import io.easy.finance.ui.screen.editarmovimentacao.EditarMovimentacaoScreen
 import io.easy.finance.ui.screen.home.HomeScreen
 import io.easy.finance.ui.screen.movimentacao.MovimentacaoScreen
 
@@ -40,7 +41,7 @@ fun AppNavHost(
                     navController.navigate(AppRoute.Conta)
                 },
                 onNavigateToMovimentacao = {
-                    navController.navigate(AppRoute.Movimentacao())
+                    navController.navigate(AppRoute.Movimentacao)
                 },
             )
         }
@@ -64,11 +65,18 @@ fun AppNavHost(
                 mes = detalheMesRoute.mes,
                 ano = detalheMesRoute.ano,
                 onNavigateToMovimentacao = {
-                    navController.navigate(AppRoute.Movimentacao())
+                    navController.navigate(AppRoute.Movimentacao)
                 },
                 onNavigateToEditMovimentacao = { movimentacaoId ->
-                    navController.navigate(AppRoute.Movimentacao(movimentacaoId = movimentacaoId))
+                    navController.navigate(AppRoute.EditarMovimentacao(movimentacaoId = movimentacaoId))
                 },
+            )
+        }
+
+        // Editar Movimentacao Screen
+        composable<AppRoute.EditarMovimentacao> {
+            EditarMovimentacaoScreen(
+                onNavigateBack = { navController.popBackStack() },
             )
         }
     }

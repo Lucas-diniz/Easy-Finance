@@ -17,14 +17,14 @@ class SalvarMovimentacaoRecorenteStatusUseCase
             ano: Int,
             novoStatus: Status,
         ) {
-            val override = MovimentacaoRecorente(
-                id = UUID.randomUUID().toString(),
-                movimentacaoRecorrenteId = movimentacaoRecorrenteId,
-                mes = mes,
-                ano = ano,
-                novoStatus = novoStatus,
+            repository.salvarMovimentacao(
+                MovimentacaoRecorente(
+                    id = UUID.randomUUID().toString(),
+                    movimentacaoRecorrenteId = movimentacaoRecorrenteId,
+                    mes = mes,
+                    ano = ano,
+                    novoStatus = novoStatus,
+                ),
             )
-
-            repository.salvarMovimentacao(override)
         }
     }

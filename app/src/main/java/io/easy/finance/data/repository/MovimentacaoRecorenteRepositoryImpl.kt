@@ -12,8 +12,8 @@ class MovimentacaoRecorenteRepositoryImpl
     constructor(
         private val localDataSource: LocalDataSource,
     ) : MovimentacaoRecorenteRepository {
-        override suspend fun salvarMovimentacao(movimentacao: MovimentacaoRecorente) {
-            localDataSource.insertMovimentacaoRecorente(movimentacao.toEntity())
+        override suspend fun salvarMovimentacao(movimentacaoRecorente: MovimentacaoRecorente) {
+            localDataSource.insertMovimentacaoRecorente(movimentacaoRecorente.toEntity())
         }
 
         override suspend fun obterMovimentacao(
@@ -29,6 +29,6 @@ class MovimentacaoRecorenteRepositoryImpl
         }
 
         override suspend fun deletarPorMovimentacao(movimentacaoId: String) {
-            localDataSource.deleteMovimentacaoRecorenteOverridesByMovimentacaoId(movimentacaoId)
+            localDataSource.deleteMovimentacaoRecorenteByMovimentacaoId(movimentacaoId)
         }
     }
